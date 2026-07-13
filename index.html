@@ -1330,8 +1330,16 @@ L476 330 C476 298 446 298 446 331 L416 332 C416 300 386 300 386 333 L356 334 C35
 <h2>The Unbroken Thread</h2>
 </div>
 <div id="epi-locked" class="prose" style="text-align:center;display:none">
-<p style="margin-top:20px">This door is still locked. Earn all four badges, one from each story, and come back.</p>
-<button class="btn" onclick="go('map')">Back to the map</button>
+<p style="margin-top:20px">The Fifth Door is shut fast. Four badges open it, and each story gives you one at its end.</p>
+<div class="lockrow">
+<div class="lslot" id="lslot-psalm"><svg aria-hidden="true"><use href="#b-psalm"/></svg></div>
+<div class="lslot" id="lslot-banner"><svg aria-hidden="true"><use href="#b-banner"/></svg></div>
+<div class="lslot" id="lslot-wave"><svg aria-hidden="true"><use href="#b-wave"/></svg></div>
+<div class="lslot" id="lslot-hearth"><svg aria-hidden="true"><use href="#b-hearth"/></svg></div>
+</div>
+<p id="lock-msg"></p>
+<div id="lock-links" style="display:flex;flex-direction:column;gap:9px;max-width:430px;margin:0 auto"></div>
+<div style="margin-top:16px"><button class="btn ghost" onclick="go('map')">Back to the map</button></div>
 </div>
 <div id="epi-open">
 <div style="display:flex;gap:14px;justify-content:center;margin:18px 0 6px">
@@ -1398,6 +1406,11 @@ From the Brownlee family archive. Torfoot, Avondale, Lanarkshire, 1679, to the n
 .listen{font-size:.85rem;padding:8px 20px}
 .listen::before{content:"▶ "}
 .listen.on::before{content:"■ "}
+.lockrow{display:flex;gap:14px;justify-content:center;margin:18px 0 14px}
+.lockrow .lslot{width:54px;height:54px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel-2);display:grid;place-items:center}
+.lockrow .lslot svg{width:40px;height:40px;opacity:.16;filter:grayscale(1)}
+.lockrow .lslot.earned{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.lockrow .lslot.earned svg{opacity:1;filter:none}
 </style>
 <script>
 const CH = {c1:{n:5,award:'psalm'}, c2:{n:5,award:'banner'}, c3:{n:5,award:'wave'}, c4:{n:4,award:'hearth'}};
@@ -1414,9 +1427,24 @@ stopReading();
 document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
 $('view-'+v).classList.add('active');
 $('topbar').style.display = (v==='home') ? 'none' : 'flex';
-if(v==='epi'){ const open = allEarned(); $('epi-locked').style.display = open?'none':'block'; $('epi-open').style.display = open?'block':'none'; }
+if(v==='epi'){ const open = allEarned(); $('epi-locked').style.display = open?'none':'block'; $('epi-open').style.display = open?'block':'none'; if(!open) lockView(); }
 if(CH[v]) refresh(v);
 window.scrollTo({top:0});
+}
+function lockView(){
+const info={psalm:['c1','Story One: The Psalm in the Wind'],banner:['c2','Story Two: The Banner'],wave:['c3','Story Three: The Ship and the Storm'],hearth:['c4','Story Four: The Rider with the Blue Flag']};
+let got=0;
+for(const b in info){ const el=$('lslot-'+b); if(!el) continue;
+if(badges[b]){ el.classList.add('earned'); got++; } else { el.classList.remove('earned'); } }
+$('lock-msg').textContent = got===0
+? 'You have no badges yet. The stories give them out, starting with Story One.'
+: 'You have '+got+' of the four. These stories hold the rest:';
+const links=$('lock-links'); links.innerHTML='';
+for(const b in info){ if(badges[b]) continue;
+const btn=document.createElement('button'); btn.className='choice';
+btn.textContent=info[b][1];
+btn.addEventListener('click',()=>go(info[b][0]));
+links.appendChild(btn); }
 }
 function gated(ch,n){ return !badges[CH[ch].award] && GATES[ch].includes(n) && !gatedone[ch+':'+n]; }
 function refresh(ch){
@@ -1459,7 +1487,7 @@ $(stmap[b]).classList.add('done');
 const mi=$(mimap[b]); mi.classList.add('done'); mi.querySelector('.check').hidden=false;
 }
 if(allEarned()){
-$('st5').classList.add('open'); $('door-hint').textContent='open! tap to step through';
+$('st5').classList.add('open'); $('door-hint').textContent='open: tap to step through';
 const mi5=$('mi5'); mi5.classList.remove('locked'); $('mi5-sub').textContent='Open. Step through.';
 }
 }
