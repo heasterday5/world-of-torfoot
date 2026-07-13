@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The World of Torfoot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+--ink:#2c2318; --ink-soft:#4c4232; --muted:#6f6450;
+--paper:#e9e3cf; --panel:#f3eedd; --panel-2:#ece5cf; --line:#cfc5a6; --line-soft:#ddd4b8;
+--moor:#5c6b45; --moor-deep:#3d4b30;
+--heather:#8f6b9d;
+--blue:#2e4a7d; --blue-deep:#243a63;
+--scarlet:#9d3a30;
+--gold:#a97f2c; --gold-bright:#d9a33c;
+--btn-ink:#f5efdc;
+--shadow:0 2px 10px rgba(44,35,24,.14);
+--focus:#2e4a7d;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--ink:#e8dfc6; --ink-soft:#cfc4a4; --muted:#a29676;
+--paper:#191b12; --panel:#22251a; --panel-2:#1e2116; --line:#43462f; --line-soft:#353824;
+--blue:#3b5c99; --blue-deep:#2e4a7d;
+--gold:#cf9c3a; --gold-bright:#e4b453;
+--shadow:0 2px 12px rgba(0,0,0,.45);
+--focus:#9db6e4;
+}
+}
+:root[data-theme="light"]{
+--ink:#2c2318; --ink-soft:#4c4232; --muted:#6f6450;
+--paper:#e9e3cf; --panel:#f3eedd; --panel-2:#ece5cf; --line:#cfc5a6; --line-soft:#ddd4b8;
+--blue:#2e4a7d; --blue-deep:#243a63;
+--gold:#a97f2c; --gold-bright:#d9a33c;
+--btn-ink:#f5efdc;
+--shadow:0 2px 10px rgba(44,35,24,.14);
+--focus:#2e4a7d;
+}
+:root[data-theme="dark"]{
+--ink:#e8dfc6; --ink-soft:#cfc4a4; --muted:#a29676;
+--paper:#191b12; --panel:#22251a; --panel-2:#1e2116; --line:#43462f; --line-soft:#353824;
+--blue:#3b5c99; --blue-deep:#2e4a7d;
+--gold:#cf9c3a; --gold-bright:#e4b453;
+--shadow:0 2px 12px rgba(0,0,0,.45);
+--focus:#9db6e4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+background:var(--paper); color:var(--ink);
+font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+font-size:17px; line-height:1.62;
+-webkit-font-smoothing:antialiased;
+}
+img,svg{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sans{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 90px}
+.prose{max-width:640px;margin:0 auto}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+.eyebrow{
+font-variant-caps:small-caps;letter-spacing:.22em;font-weight:600;
+color:var(--gold);font-size:.95rem;text-transform:lowercase;
+}
+.kicker{color:var(--muted);font-size:.95rem}
+.topbar{
+position:sticky;top:0;z-index:40;
+display:flex;align-items:center;justify-content:space-between;gap:8px;
+padding:8px 12px;
+background:color-mix(in srgb, var(--paper) 88%, transparent);
+backdrop-filter:blur(6px);
+border-bottom:1px solid var(--line-soft);
+}
+.topbar .home-btn{
+display:inline-flex;align-items:center;gap:8px;
+background:none;border:1px solid var(--line);border-radius:999px;
+color:var(--ink);padding:7px 14px;font-size:.85rem;
+font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:.04em;
+}
+.home-btn:hover{border-color:var(--gold)}
+.satchel{display:flex;gap:6px;align-items:center}
+.satchel .slot{
+width:34px;height:34px;border-radius:50%;
+border:1.5px solid var(--line);background:var(--panel-2);
+display:grid;place-items:center;transition:transform .3s;
+}
+.satchel .slot svg{width:24px;height:24px;opacity:.18;filter:grayscale(1)}
+.satchel .slot.earned{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.satchel .slot.earned svg{opacity:1;filter:none}
+.satchel .slot.pop{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(-8deg)}100%{transform:scale(1)}}
+.view{display:none}
+.view.active{display:block;animation:fadein .5s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stage{
+border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+border:1px solid var(--line-soft);
+margin:18px 0 0;
+background:#0e1220;
+}
+.stage svg{width:100%;height:auto}
+.scenecard{
+background:var(--panel);border:1px solid var(--line-soft);border-top:none;
+border-radius:0 0 14px 14px;margin:-14px 0 0;padding:30px 22px 24px;
+position:relative;
+}
+.scene{display:none}
+.scene.active{display:block;animation:fadein .45s ease}
+.scene p{max-width:62ch;margin:0 auto 1em}
+.scene p.first::first-letter{
+font-size:3.1em;float:left;line-height:.82;padding:.06em .12em 0 0;
+color:var(--scarlet);font-weight:700;
+}
+.speech{
+font-style:italic;color:var(--ink-soft);
+border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin:0 auto 1em;max-width:56ch;
+}
+.speech b{color:var(--ink);font-style:normal}
+.gloss{font-size:.9rem;color:var(--muted);max-width:56ch;margin:-.4em auto 1em}
+.ask{
+font-weight:700;text-align:center;margin:1.2em auto .7em;max-width:56ch;
+}
+.choices{display:flex;flex-direction:column;gap:9px;max-width:430px;margin:0 auto 1em}
+.choice{
+border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink);
+padding:11px 16px;border-radius:10px;text-align:left;font-size:1rem;
+transition:border-color .2s, transform .15s;
+}
+.choice:hover{border-color:var(--blue);transform:translateX(3px)}
+.choice.picked{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel-2))}
+.choice[disabled]{opacity:.55;cursor:default;transform:none}
+.reveal{display:none;margin-top:.4em}
+.reveal.show{display:block;animation:fadein .6s ease}
+.reveal .truth{
+font-variant-caps:small-caps;letter-spacing:.16em;color:var(--scarlet);
+font-size:.85rem;display:block;text-align:center;margin-bottom:.5em;
+}
+.hot{cursor:pointer}
+.hot:hover{opacity:.92}
+.hot:focus{outline:none}
+.hot:focus-visible{outline:2.5px dashed var(--gold-bright);outline-offset:3px}
+.hint{
+text-align:center;font-family:ui-sans-serif,system-ui,sans-serif;
+font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+margin:.8em 0 .2em;
+}
+.hint.done{color:var(--gold)}
+.pager{
+display:flex;align-items:center;justify-content:space-between;gap:10px;
+max-width:640px;margin:22px auto 0;
+}
+.dots{display:flex;gap:7px}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .3s}
+.dots span.on{background:var(--gold)}
+.btn{
+background:var(--blue);color:var(--btn-ink);border:none;border-radius:999px;
+padding:12px 24px;font-size:1rem;letter-spacing:.02em;
+box-shadow:var(--shadow);transition:transform .15s, background .2s;
+}
+.btn:hover{background:var(--blue-deep);transform:translateY(-1px)}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+.btn.gold{background:var(--gold);color:#241c0c}
+.btn.gold:hover{background:var(--gold-bright)}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--gold);background:none}
+.award{
+text-align:center;border:1.5px dashed var(--gold);border-radius:14px;
+padding:18px 16px 14px;max-width:430px;margin:1.4em auto 0;
+background:color-mix(in srgb,var(--gold) 7%,var(--panel));
+}
+.award svg{width:64px;height:64px;margin:0 auto 6px;animation:pop .7s ease}
+.award b{font-variant-caps:small-caps;letter-spacing:.14em;color:var(--gold)}
+details.truthbox{
+max-width:640px;margin:1.6em auto 0;border:1px solid var(--line);border-radius:12px;
+background:var(--panel-2);padding:0;
+}
+details.truthbox summary{
+cursor:pointer;padding:13px 18px;font-weight:700;list-style:none;
+display:flex;align-items:center;gap:10px;
+}
+details.truthbox summary::before{content:"✦";color:var(--gold)}
+details.truthbox summary::-webkit-details-marker{display:none}
+details.truthbox[open] summary{border-bottom:1px dashed var(--line)}
+details.truthbox .inner{padding:14px 18px 16px;font-size:.95rem;color:var(--ink-soft)}
+details.truthbox .inner p{margin:0 0 .8em}
+details.truthbox .inner p:last-child{margin-bottom:0}
+.doc{
+background:#f4ead0;color:#33291a;border:1px solid #c9b98d;border-radius:4px;
+box-shadow:0 3px 12px rgba(30,22,10,.25), inset 0 0 40px rgba(150,120,60,.18);
+padding:16px 18px;max-width:420px;margin:0 auto;
+font-family:"Iowan Old Style",Palatino,Georgia,serif;
+transform:rotate(-.5deg);
+}
+.doc + .doc{margin-top:14px;transform:rotate(.6deg)}
+.doc .doctitle{
+text-align:center;font-variant-caps:small-caps;letter-spacing:.14em;font-size:.82rem;
+border-bottom:1px solid #c9b98d;padding-bottom:6px;margin-bottom:8px;color:#6b5836;
+}
+.doc .entry{font-size:1.02rem;text-align:center;line-height:1.5}
+.doc .entry b{background:color-mix(in srgb,#d9a33c 32%,transparent);padding:0 4px;border-radius:3px}
+.doc .note{font-size:.8rem;color:#7a684a;text-align:center;margin-top:8px;font-style:italic}
+#view-home .hero{position:relative;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-top:16px}
+#view-home .hero svg{width:100%;height:auto}
+.homecard{
+background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;
+padding:30px 24px 34px;margin:-40px auto 0;position:relative;max-width:700px;
+box-shadow:var(--shadow);text-align:center;
+}
+.homecard h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:.01em}
+.homecard .sub{max-width:52ch;margin:0 auto 1.2em;color:var(--ink-soft)}
+.rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:14px 0;color:var(--gold)}
+.rule::before,.rule::after{content:"";height:1px;width:70px;background:var(--line)}
+.mapframe{
+border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-top:16px;
+border:1px solid var(--line-soft);
+}
+.mapframe svg{width:100%;height:auto;display:block}
+.map-list{display:grid;gap:10px;max-width:640px;margin:20px auto 0}
+.map-item{
+display:flex;align-items:center;gap:14px;text-align:left;
+background:var(--panel);border:1.5px solid var(--line);border-radius:12px;
+padding:12px 16px;color:var(--ink);transition:border-color .2s, transform .15s;
+}
+.map-item:hover{border-color:var(--blue);transform:translateX(4px)}
+.map-item .num{
+width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+background:var(--blue);color:var(--btn-ink);font-weight:700;font-size:1rem;
+}
+.map-item.done .num{background:var(--gold);color:#241c0c}
+.map-item .t b{display:block;font-size:1.05rem}
+.map-item .t small{color:var(--muted)}
+.map-item.locked{opacity:.62}
+.map-item.locked .num{background:var(--line);color:var(--muted)}
+.map-item .check{margin-left:auto;color:var(--gold);font-size:1.2rem;flex:none}
+.thread{position:relative;max-width:620px;margin:26px auto 0;padding-left:34px}
+.thread::before{
+content:"";position:absolute;left:12px;top:8px;bottom:8px;width:2.5px;
+background:repeating-linear-gradient(to bottom,var(--scarlet) 0 9px,transparent 9px 15px);
+}
+.knot{position:relative;margin:0 0 26px}
+.knot::before{
+content:"";position:absolute;left:-29px;top:6px;width:13px;height:13px;border-radius:50%;
+background:var(--scarlet);border:2.5px solid var(--paper);box-shadow:0 0 0 2px var(--scarlet);
+}
+.knot .when{font-variant-caps:small-caps;letter-spacing:.18em;color:var(--gold);font-weight:700;font-size:.9rem}
+.knot h3{font-size:1.15rem;margin:.15em 0 .25em}
+.knot p{margin:0;color:var(--ink-soft);font-size:.98rem;max-width:56ch}
+.knot.you::before{background:var(--gold-bright);box-shadow:0 0 0 2px var(--gold-bright),0 0 14px var(--gold-bright)}
+.commission{
+border:1.5px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 8%,var(--panel));
+padding:22px 20px;max-width:560px;margin:30px auto;text-align:center;
+}
+.commission .eyebrow{display:block;margin-bottom:.4em}
+.grownups{max-width:640px;margin:34px auto 0;font-size:.92rem;color:var(--muted)}
+.grownups summary{cursor:pointer;font-weight:700;color:var(--ink-soft)}
+.grownups ul{padding-left:20px}
+.grownups li{margin:.4em 0}
+footer.colophon{
+text-align:center;color:var(--muted);font-size:.85rem;max-width:60ch;
+margin:44px auto 0;border-top:1px solid var(--line-soft);padding-top:18px;
+}
+.cloud-drift{animation:drift 46s linear infinite}
+.cloud-drift.c2{animation-duration:64s;animation-delay:-20s}
+@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(940px)}}
+.psalmword{opacity:0;font-style:italic}
+.psalmword.fly{animation:psalm 5.5s ease forwards}
+@keyframes psalm{0%{opacity:0;transform:translateY(14px)}18%{opacity:1}80%{opacity:.9}100%{opacity:0;transform:translateY(-46px)}}
+.raisin{opacity:0}
+.burst .raisin{animation:rain 1.2s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes rain{0%{opacity:0;transform:translateY(-26px)}25%{opacity:1}100%{opacity:1;transform:translateY(34px)}}
+.shiver{animation:shiver .5s ease}
+@keyframes shiver{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#stormgroup.raging{animation:heave 2.6s ease-in-out infinite}
+@keyframes heave{0%,100%{transform:rotate(-2.4deg) translateY(3px)}50%{transform:rotate(2.6deg) translateY(-4px)}}
+.flagwave{animation:wave 3.4s ease-in-out infinite;transform-origin:left center}
+@keyframes wave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(2.4deg)}}
+.kneel-light{animation:dawnlight 6s ease-in-out infinite}
+@keyframes dawnlight{0%,100%{opacity:.55}50%{opacity:.95}}
+@media (prefers-reduced-motion: reduce){
+*{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+@media (max-width:560px){
+body{font-size:16px}
+.scenecard{padding:24px 16px 20px}
+.pager .btn{padding:11px 18px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="sym-figure" viewBox="0 0 20 46">
+<circle cx="10" cy="5.6" r="4.4" fill="currentColor"/>
+<path d="M10 10 C5.6 12 4.8 16 4.8 22 L4.8 34 L7 44 L9 44 L9.6 31 L10.4 31 L11 44 L13 44 L15.2 34 L15.2 22 C15.2 16 14.4 12 10 10 Z" fill="currentColor"/>
+</symbol>
+<symbol id="sym-elder" viewBox="0 0 20 46">
+<circle cx="10" cy="6.4" r="4.2" fill="currentColor"/>
+<ellipse cx="10" cy="3.4" rx="6.4" ry="1.6" fill="currentColor"/>
+<path d="M10 10 C5.6 12 4.8 16 4.8 23 L5.4 44 L8.4 44 L9.6 30 L10.4 30 L11.6 44 L14.6 44 L15.2 23 C15.2 16 14.4 12 10 10 Z" fill="currentColor"/>
+<path d="M15 18 L17.6 44" stroke="currentColor" stroke-width="1.6" fill="none"/>
+</symbol>
+<symbol id="sym-shawl" viewBox="0 0 22 44">
+<circle cx="11" cy="5.4" r="4" fill="currentColor"/>
+<path d="M11 9 C5 12 3.4 24 2.6 42 L19.4 42 C18.6 24 17 12 11 9 Z" fill="currentColor"/>
+</symbol>
+<symbol id="sym-bairn" viewBox="0 0 12 26">
+<circle cx="6" cy="3.6" r="3" fill="currentColor"/>
+<path d="M6 6.4 C3 8 2.4 12 2.4 16 L3.4 25 L5 25 L5.6 18 L6.4 18 L7 25 L8.6 25 L9.6 16 C9.6 12 9 8 6 6.4 Z" fill="currentColor"/>
+</symbol>
+<symbol id="sym-rider" viewBox="0 0 62 48">
+<path d="M7 27 C8 21 15 18 25 18 L39 18 C44 14 46.5 10 50.5 8.6 C53.4 7.6 54.6 9.4 53.4 11.4 L50.6 15.6 C52.8 16.6 53.8 18.6 53 21.4 C52 25.2 47 27.4 43 27.4 L42 38 L39 38 L38 28.4 L24 28.4 L23 38 L20 38 L19 27.4 C13 28.4 6.2 30.6 7 27 Z" fill="currentColor"/>
+<path d="M8 26 C4.6 27.6 3.4 31 4.2 34.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M29.5 18.4 C28.4 11.6 30.4 6.6 34 6.4 C37.2 6.2 38.6 9.4 37.6 12.6 L36.4 18.2 L32.6 24.6 L35.4 26 L34.4 28 L29.8 25.6 Z" fill="currentColor"/>
+<circle cx="34.6" cy="4.2" r="3.4" fill="currentColor"/>
+</symbol>
+<symbol id="sym-sheep" viewBox="0 0 18 12">
+<ellipse cx="8" cy="6" rx="6.4" ry="4.2" fill="#e7dfc8"/>
+<circle cx="14.4" cy="5" r="2.2" fill="#3a3226"/>
+<path d="M5 10 L5 12 M11 10 L11 12" stroke="#3a3226" stroke-width="1.2"/>
+</symbol>
+<symbol id="sym-tuft" viewBox="0 0 22 15">
+<path d="M4 14 C4 9 6 6 7 4 M10 14 C10 8 11 5 11 3 M16 14 C16 9 15 6 14 4" stroke="#5a6848" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<circle cx="7" cy="4" r="1.5" fill="#8f6b9d"/><circle cx="11" cy="2.6" r="1.5" fill="#9b78a8"/>
+<circle cx="14" cy="4.4" r="1.5" fill="#8f6b9d"/><circle cx="9" cy="7" r="1.3" fill="#7d5c8b"/>
+<circle cx="13" cy="7.6" r="1.3" fill="#8f6b9d"/>
+</symbol>
+<symbol id="sym-cloud" viewBox="0 0 120 32">
+<path d="M12 26 C4 26 2 18 10 15 C10 8 20 4 27 9 C31 2 45 2 49 9 C56 4 66 8 65 15 C74 14 78 22 70 26 Z" fill="currentColor"/>
+<path d="M78 26 C74 26 73 21 78 19 C79 14 88 12 92 16 C97 12 106 15 104 20 C110 20 112 25 106 26 Z" fill="currentColor" opacity=".8"/>
+</symbol>
+<symbol id="sym-farm" viewBox="0 0 90 44">
+<path d="M2 41 L88 41" stroke="#8d8a76" stroke-width="2.6" stroke-dasharray="5 2"/>
+<rect x="4" y="22" width="50" height="16" fill="#e7dfca"/>
+<path d="M1 23 L29 8 L57 23 Z" fill="#8a6f42"/>
+<path d="M4 20.5 L54 20.5" stroke="#77603a" stroke-width="3" stroke-linecap="round"/>
+<rect x="25" y="28" width="8" height="10" fill="#3a2f1f"/>
+<rect x="11" y="29" width="6" height="5" fill="#3a2f1f"/><rect x="42" y="29" width="6" height="5" fill="#3a2f1f"/>
+<rect x="46" y="10" width="5" height="11" fill="#8b8676"/>
+<path class="smoke" d="M48.5 9 C46 5 51 4 48.5 0" stroke="#b9ad8f" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+<rect x="61" y="27" width="17" height="11" fill="#ded5ba"/>
+<path d="M59 28 L69.5 18 L80 28 Z" fill="#8a6f42"/>
+<path d="M62 38 L64 32 L73 32 L75 38 Z" fill="#4a3826"/>
+</symbol>
+<symbol id="sym-kirk" viewBox="0 0 44 74">
+<rect x="12" y="18" width="20" height="54" fill="currentColor"/>
+<path d="M12 18 L22 4 L32 18 Z" fill="currentColor"/>
+<rect x="19" y="30" width="6" height="12" fill="#0e1220" opacity=".5"/>
+<rect x="19" y="52" width="6" height="12" fill="#0e1220" opacity=".5"/>
+<path d="M22 4 L22 -2 M19 0 L25 0" stroke="currentColor" stroke-width="1.6"/>
+</symbol>
+<symbol id="sym-stone" viewBox="0 0 26 34">
+<path d="M4 34 L4 10 C4 3 22 3 22 10 L22 34 Z" fill="currentColor"/>
+</symbol>
+<symbol id="sym-ship" viewBox="0 0 130 96">
+<path d="M10 66 L120 66 L106 88 L26 88 Z" fill="#2c2417"/>
+<path d="M30 66 L30 12 M65 66 L65 4 M100 66 L100 16" stroke="#2c2417" stroke-width="3"/>
+<path d="M18 20 L42 20 M50 12 L80 12 M90 24 L112 24" stroke="#2c2417" stroke-width="2.4"/>
+<path d="M20 22 C24 34 24 44 20 54 L40 54 C36 44 36 34 40 22 Z" fill="#ddd2b4"/>
+<path d="M52 14 C57 28 57 40 52 54 L78 54 C73 40 73 28 78 14 Z" fill="#ddd2b4"/>
+<path d="M91 26 C95 36 95 46 91 56 L111 56 C107 46 107 36 111 26 Z" fill="#ddd2b4"/>
+<path d="M65 4 L65 -2 M62 0 L72 3" stroke="#2c2417" stroke-width="1.6"/>
+</symbol>
+<symbol id="sym-banner" viewBox="0 0 96 64">
+<path d="M6 2 L6 62" stroke="#4a3826" stroke-width="3" stroke-linecap="round"/>
+<path d="M8 6 L88 10 L74 22 L88 34 L8 38 Z" fill="#2e4a7d"/>
+<path d="M8 24 L82 27 L74 22 L82 17 L8 20 Z" fill="#9d3a30" opacity="0"/>
+<path d="M8 38 L88 34 L8 30 Z" fill="#8c3129"/>
+<path d="M16 18 L64 20 M16 25 L58 26" stroke="#d9a33c" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4"/>
+<circle cx="6" cy="2" r="2.6" fill="#a97f2c"/>
+</symbol>
+<symbol id="b-psalm" viewBox="0 0 48 48">
+<circle cx="24" cy="24" r="21" fill="#f0e7cf" stroke="#a97f2c" stroke-width="2.6"/>
+<path d="M24 36 C24 24 24 18 24 12 M24 20 C19 18 17 14 17 10 M24 24 C29 22 31 18 31 14" stroke="#5a6848" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="17" cy="9" r="2.4" fill="#8f6b9d"/><circle cx="31" cy="13" r="2.4" fill="#8f6b9d"/>
+<circle cx="24" cy="11" r="2.4" fill="#9b78a8"/><circle cx="20.5" cy="15" r="2" fill="#7d5c8b"/>
+<circle cx="27.5" cy="17" r="2" fill="#8f6b9d"/>
+<path d="M14 38 C20 35 28 35 34 38" stroke="#a97f2c" stroke-width="2" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="b-banner" viewBox="0 0 48 48">
+<circle cx="24" cy="24" r="21" fill="#f0e7cf" stroke="#a97f2c" stroke-width="2.6"/>
+<path d="M15 10 L15 40" stroke="#4a3826" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M17 12 L37 14 L32 19 L37 24 L17 26 Z" fill="#2e4a7d"/>
+<path d="M17 26 L37 24 L17 21 Z" fill="#8c3129"/>
+<path d="M20 17 L31 18.4" stroke="#d9a33c" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2.4"/>
+<path d="M15 33 C22 30 28 30 33 33" stroke="#a97f2c" stroke-width="2" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="b-wave" viewBox="0 0 48 48">
+<circle cx="24" cy="24" r="21" fill="#f0e7cf" stroke="#a97f2c" stroke-width="2.6"/>
+<path d="M9 30 C14 25 18 25 22 29 C26 33 31 33 36 28 M9 37 C14 32 18 32 22 36 C26 40 31 40 38 35" stroke="#2e4a7d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M24 8 L25.8 13.4 L31 13.6 L26.9 16.9 L28.4 22 L24 19 L19.6 22 L21.1 16.9 L17 13.6 L22.2 13.4 Z" fill="#d9a33c"/>
+</symbol>
+<symbol id="b-hearth" viewBox="0 0 48 48">
+<circle cx="24" cy="24" r="21" fill="#f0e7cf" stroke="#a97f2c" stroke-width="2.6"/>
+<path d="M12 38 L12 22 C12 14 36 14 36 22 L36 38 M12 38 L36 38" stroke="#4a3826" stroke-width="2.6" fill="none"/>
+<path d="M24 34 C19 30 21 25 24 21 C24 25 27 25 27 28 C29 26 29 24 28.4 22.4 C32 26 30 31 27 34 Z" fill="#c56a2b"/>
+<path d="M24 33 C22 30.6 23 28 24 26.4 C24.4 28 26 28.4 25.6 30.6 C25.4 32 25 32.6 24 33 Z" fill="#d9a33c"/>
+</symbol>
+</defs>
+</svg>
+<header class="topbar" id="topbar" style="display:none">
+<button class="home-btn sans" id="btn-map" onclick="go('map')">← Back to the map</button>
+<div class="satchel sans" title="Your story badges" aria-label="Story badges collected">
+<div class="slot" id="slot-psalm"><svg aria-hidden="true"><use href="#b-psalm"/></svg></div>
+<div class="slot" id="slot-banner"><svg aria-hidden="true"><use href="#b-banner"/></svg></div>
+<div class="slot" id="slot-wave"><svg aria-hidden="true"><use href="#b-wave"/></svg></div>
+<div class="slot" id="slot-hearth"><svg aria-hidden="true"><use href="#b-hearth"/></svg></div>
+</div>
+</header>
+<div class="wrap">
+<section class="view active" id="view-home">
+<div class="hero" aria-hidden="true">
+<svg viewBox="0 0 900 430">
+<defs>
+<linearGradient id="sky-home" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f6dfae"/><stop offset=".55" stop-color="#eec387"/><stop offset="1" stop-color="#dfa96c"/>
+</linearGradient>
+</defs>
+<rect width="900" height="430" fill="url(#sky-home)"/>
+<circle cx="640" cy="120" r="46" fill="#f8ecc9"/>
+<circle cx="640" cy="120" r="70" fill="#f8ecc9" opacity=".28"/>
+<g color="#f3e3bd"><use href="#sym-cloud" class="cloud-drift" x="60" y="52" width="200" height="54"/></g>
+<g color="#efd9a8"><use href="#sym-cloud" class="cloud-drift c2" x="-40" y="120" width="150" height="40"/></g>
+<path d="M0 260 C140 205 260 235 420 218 C600 198 740 232 900 205 L900 430 L0 430 Z" fill="#8a8a63"/>
+<path d="M0 300 C180 252 340 286 520 268 C700 250 800 280 900 262 L900 430 L0 430 Z" fill="#5c6b45"/>
+<path d="M0 356 C200 318 420 350 620 336 C760 326 830 342 900 334 L900 430 L0 430 Z" fill="#46543a"/>
+<path d="M120 430 C200 392 330 380 470 388 C640 398 780 420 900 412 L900 430 Z" fill="#39462e"/>
+<path d="M-20 402 C160 380 300 394 430 430 L-20 430 Z" fill="#2f3a26"/>
+<path d="M540 430 C560 400 600 384 660 378 C720 372 800 380 900 372" stroke="#7e93a8" stroke-width="10" fill="none" opacity=".7"/>
+<use href="#sym-farm" x="170" y="330" width="120" height="59"/>
+<g color="#39462e">
+<use href="#sym-tuft" x="90" y="404" width="30" height="21"/><use href="#sym-tuft" x="480" y="410" width="26" height="18"/>
+<use href="#sym-tuft" x="380" y="398" width="24" height="17"/><use href="#sym-tuft" x="620" y="416" width="30" height="21"/>
+</g>
+<use href="#sym-sheep" x="330" y="360" width="26" height="17"/>
+<use href="#sym-sheep" x="368" y="368" width="22" height="15"/>
+<use href="#sym-sheep" x="300" y="372" width="20" height="14"/>
+<path d="M430 96 C436 90 442 90 448 96 M448 96 C454 90 460 90 466 96" stroke="#7a6748" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M500 130 C505 125 510 125 515 130 M515 130 C520 125 525 125 530 130" stroke="#7a6748" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
+</div>
+<div class="homecard">
+<div class="eyebrow sans" style="letter-spacing:.26em">a true-story world &nbsp;·&nbsp; Scotland, 1679</div>
+<h1>The World of Torfoot</h1>
+<p class="sub">Torfoot is a farm in the green hills of southwest Scotland. Three hundred years ago the family who worked it would not give up their faith at a king's command. These four stories are what that cost them, and every one of them really happened.</p>
+<div class="rule">❦</div>
+<p class="sub" style="font-size:.95rem">Make choices, find what is hidden, and earn the four badges that open the fifth door.</p>
+<button class="btn gold" style="font-size:1.1rem;padding:14px 34px" onclick="go('map')">Step into the world →</button>
+<p class="kicker sans" style="margin-top:14px;font-size:.8rem">Best read aloud, with someone older nearby.</p>
+</div>
+</section>
+<section class="view" id="view-map">
+<h2 style="text-align:center;margin-top:26px;font-size:1.7rem">The Map of the World</h2>
+<p class="kicker" style="text-align:center;max-width:54ch;margin:0 auto">Choose a story. Each one earns a badge, and all four together open the Fifth Door.</p>
+<div class="mapframe">
+<svg viewBox="0 0 900 640" id="worldmap" aria-label="Storybook map of Torfoot and Scotland">
+<defs>
+<radialGradient id="parch" cx=".5" cy=".45" r=".9">
+<stop offset="0" stop-color="#efe3c0"/><stop offset=".75" stop-color="#e8d9ae"/><stop offset="1" stop-color="#d9c58f"/>
+</radialGradient>
+</defs>
+<rect width="900" height="640" fill="url(#parch)"/>
+<rect x="12" y="12" width="876" height="616" fill="none" stroke="#8a744c" stroke-width="2.5"/>
+<rect x="20" y="20" width="860" height="600" fill="none" stroke="#8a744c" stroke-width="1"/>
+<g stroke="#7d8fa0" stroke-width="1.4" fill="none" opacity=".75">
+<path d="M40 60 C80 54 110 66 150 60 C190 54 220 66 260 60"/>
+<path d="M60 92 C100 86 130 98 170 92 C210 86 240 98 280 92"/>
+<path d="M40 126 C80 120 110 132 150 126 C190 120 220 132 260 126"/>
+<path d="M320 66 C360 60 390 72 430 66 C470 60 500 72 540 66"/>
+<path d="M340 100 C380 94 410 106 450 100 C490 94 520 106 560 100"/>
+</g>
+<text x="150" y="165" font-size="15" fill="#66788a" font-style="italic" text-anchor="middle" letter-spacing="4">THE NORTH SEA</text>
+<g id="orkney-inset">
+<rect x="608" y="36" width="262" height="150" fill="#efe4c2" stroke="#8a744c" stroke-width="1.8"/>
+<text x="739" y="58" font-size="13" fill="#6b5836" text-anchor="middle" letter-spacing="3" style="font-variant-caps:small-caps">the orkney isles</text>
+<g stroke="#7d8fa0" stroke-width="1.2" fill="none" opacity=".8">
+<path d="M624 120 C650 114 668 124 694 118 M624 150 C650 144 668 154 694 148"/>
+</g>
+<path d="M700 96 C726 86 762 88 786 100 C804 110 800 126 776 130 C744 136 706 128 700 112 Z" fill="#cdbd8e" stroke="#8a744c" stroke-width="1.2"/>
+<path d="M822 116 L823 96 L833 96 L834 116 Z" fill="#8a744c"/>
+<path d="M820 96 L828 86 L836 96 Z" fill="#8a744c"/>
+<text x="828" y="136" font-size="10.5" fill="#6b5836" text-anchor="middle" font-style="italic">Deerness</text>
+<use href="#sym-ship" x="722" y="128" width="52" height="38"/>
+<text x="739" y="180" font-size="10.5" fill="#8a744c" text-anchor="middle" font-style="italic">two hundred miles north of the farm</text>
+</g>
+<g id="cartouche">
+<rect x="46" y="196" width="270" height="86" fill="#efe4c2" stroke="#8a744c" stroke-width="1.8"/>
+<rect x="52" y="202" width="258" height="74" fill="none" stroke="#8a744c" stroke-width=".8"/>
+<text x="181" y="230" font-size="19" fill="#4a3b22" text-anchor="middle" letter-spacing="3" style="font-variant-caps:small-caps">the world of torfoot</text>
+<text x="181" y="252" font-size="12" fill="#6b5836" text-anchor="middle" font-style="italic">Lanarkshire, Scotland · Anno 1679</text>
+<text x="181" y="269" font-size="10.5" fill="#8a744c" text-anchor="middle" font-style="italic">drawn from memory, and not to scale</text>
+</g>
+<g transform="translate(812,556)" stroke="#6b5836" fill="#6b5836">
+<circle r="26" fill="none" stroke-width="1.4"/>
+<path d="M0 -24 L5 0 L0 6 L-5 0 Z" stroke="none"/>
+<path d="M0 24 L4 2 L-4 2 Z" stroke="none" opacity=".45"/>
+<path d="M-20 0 L0 4 L20 0 L0 -4 Z" stroke="none" opacity=".45"/>
+<text y="-32" font-size="13" text-anchor="middle" stroke="none">N</text>
+</g>
+<path d="M60 480 C160 470 220 440 300 452 C360 460 420 500 520 492 C620 484 640 430 700 420" stroke="#7d8fa0" stroke-width="5" fill="none" opacity=".65"/>
+<text x="120" y="466" font-size="12" fill="#66788a" font-style="italic" transform="rotate(-3 120 466)">Avon Water</text>
+<path d="M420 250 C470 280 520 290 580 285 C660 278 700 310 750 318" stroke="#7d8fa0" stroke-width="6" fill="none" opacity=".65"/>
+<text x="600" y="272" font-size="12" fill="#66788a" font-style="italic">the River Clyde</text>
+<g stroke="#9a865c" stroke-width="1.6" fill="none" opacity=".85">
+<path d="M110 560 C120 548 132 548 142 560 M150 566 C160 554 172 554 182 566 M190 558 C200 546 212 546 222 558"/>
+<path d="M540 560 C550 548 562 548 572 560 M580 566 C590 554 602 554 612 566"/>
+<path d="M330 350 C340 338 352 338 362 350 M370 344 C380 332 392 332 402 344"/>
+<path d="M760 480 C770 468 782 468 792 480 M800 486 C810 474 822 474 832 486"/>
+</g>
+<g stroke="#8a9a7a" stroke-width="1.3" opacity=".8">
+<path d="M96 396 L120 396 M104 406 L132 406 M92 416 L118 416 M110 426 L138 426"/>
+</g>
+<g color="#39462e">
+<use href="#sym-tuft" x="150" y="500" width="22" height="15"/><use href="#sym-tuft" x="250" y="530" width="22" height="15"/>
+<use href="#sym-tuft" x="90" y="450" width="22" height="15"/><use href="#sym-tuft" x="640" y="540" width="22" height="15"/>
+</g>
+<g fill="#6b5836">
+<rect x="404" y="196" width="9" height="9"/><rect x="416" y="199" width="7" height="6"/>
+<text x="432" y="206" font-size="12" font-style="italic">Glasgow</text>
+<rect x="392" y="500" width="8" height="8"/><rect x="403" y="503" width="6" height="5"/>
+<text x="386" y="524" font-size="12" font-style="italic">Strathaven</text>
+</g>
+<g color="#5f5137">
+<use href="#sym-kirk" x="742" y="330" width="26" height="44"/>
+<path d="M776 360 L784 344 L796 352 L804 340 L812 358 L818 374 L772 374 Z" fill="#5f5137"/>
+</g>
+<text x="796" y="392" font-size="13" fill="#4a3b22" font-style="italic" text-anchor="middle">Edinburgh</text>
+<use href="#sym-farm" x="258" y="398" width="86" height="42"/>
+<text x="300" y="392" font-size="15" fill="#4a3b22" text-anchor="middle" letter-spacing="2.5" style="font-variant-caps:small-caps;font-weight:700">torfoot</text>
+<g fill="none" stroke="#9d3a30" stroke-width="2.6" stroke-dasharray="7 6" stroke-linecap="round">
+<path class="seg" id="seg1" d="M270 424 C220 420 180 408 148 392"/>
+<path class="seg" id="seg2" d="M150 380 C240 330 400 300 496 306"/>
+<path class="seg" id="seg3" d="M528 302 C610 296 690 320 738 336 C760 342 758 250 744 190"/>
+<path class="seg" id="seg4" d="M700 186 C620 260 480 340 352 414"/>
+</g>
+<g class="station hot" id="st1" onclick="go('c1')">
+<circle cx="140" cy="380" r="17" fill="#2e4a7d" stroke="#efe4c2" stroke-width="2.5"/>
+<text x="140" y="386" font-size="16" fill="#f2ecdb" text-anchor="middle" font-weight="700">1</text>
+<text x="140" y="360" font-size="13.5" fill="#4a3b22" text-anchor="middle" font-style="italic">Drumclog Moss</text>
+</g>
+<g class="station hot" id="st2" onclick="go('c2')">
+<circle cx="512" cy="304" r="17" fill="#2e4a7d" stroke="#efe4c2" stroke-width="2.5"/>
+<text x="512" y="310" font-size="16" fill="#f2ecdb" text-anchor="middle" font-weight="700">2</text>
+<text x="512" y="284" font-size="13.5" fill="#4a3b22" text-anchor="middle" font-style="italic">Bothwell Brig</text>
+</g>
+<g class="station hot" id="st3" onclick="go('c3')">
+<circle cx="744" cy="212" r="17" fill="#2e4a7d" stroke="#efe4c2" stroke-width="2.5"/>
+<text x="744" y="218" font-size="16" fill="#f2ecdb" text-anchor="middle" font-weight="700">3</text>
+<text x="744" y="245" font-size="13.5" fill="#4a3b22" text-anchor="middle" font-style="italic">To the ships</text>
+</g>
+<g class="station hot" id="st4" onclick="go('c4')">
+<circle cx="360" cy="440" r="17" fill="#2e4a7d" stroke="#efe4c2" stroke-width="2.5"/>
+<text x="360" y="446" font-size="16" fill="#f2ecdb" text-anchor="middle" font-weight="700">4</text>
+<text x="386" y="470" font-size="13.5" fill="#4a3b22" text-anchor="middle" font-style="italic">The long road home</text>
+</g>
+<g class="station hot" id="st5" onclick="go('epi')">
+<path d="M300 560 L300 542 C300 532 320 532 320 542 L320 560 Z" fill="#cdbd8e" stroke="#8a744c" stroke-width="2"/>
+<circle cx="310" cy="548" r="2.6" fill="#4a3b22"/><path d="M310 548 L310 555" stroke="#4a3b22" stroke-width="2"/>
+<text x="310" y="580" font-size="13.5" fill="#4a3b22" text-anchor="middle" font-style="italic">The Fifth Door</text>
+<text x="310" y="596" font-size="10.5" fill="#8a744c" text-anchor="middle" id="door-hint">locked: four badges open it</text>
+</g>
+</svg>
+</div>
+<nav class="map-list sans" aria-label="Story chapters">
+<button class="map-item" id="mi1" onclick="go('c1')">
+<span class="num">1</span>
+<span class="t"><b>The Psalm in the Wind</b><small>Drumclog Moss · a Sunday in June, 1679</small></span>
+<span class="check" hidden>✦</span>
+</button>
+<button class="map-item" id="mi2" onclick="go('c2')">
+<span class="num">2</span>
+<span class="t"><b>The Banner</b><small>Bothwell Brig · three weeks later</small></span>
+<span class="check" hidden>✦</span>
+</button>
+<button class="map-item" id="mi3" onclick="go('c3')">
+<span class="num">3</span>
+<span class="t"><b>The Ship and the Storm</b><small>Edinburgh · the North Sea · December 1679</small></span>
+<span class="check" hidden>✦</span>
+</button>
+<button class="map-item" id="mi4" onclick="go('c4')">
+<span class="num">4</span>
+<span class="t"><b>The Rider with the Blue Flag</b><small>Torfoot · nine years later</small></span>
+<span class="check" hidden>✦</span>
+</button>
+<button class="map-item locked" id="mi5" onclick="go('epi')">
+<span class="num">5</span>
+<span class="t"><b>The Fifth Door</b><small id="mi5-sub">Earn all four badges to open it</small></span>
+<span class="check" hidden>✦</span>
+</button>
+</nav>
+</section>
+<style>
+.stage .sv{display:none}
+.stage[data-scene="1"] .on1{display:inline}
+.stage[data-scene="2"] .on2{display:inline}
+.stage[data-scene="3"] .on3{display:inline}
+.stage[data-scene="4"] .on4{display:inline}
+.stage[data-scene="5"] .on5{display:inline}
+.stage[data-scene="6"] .on6{display:inline}
+#stage-c1[data-scene="4"] .sky{fill:url(#sky-c1n)}
+#stage-c1[data-scene="5"] .sky{fill:url(#sky-c1e)}
+#stage-c2[data-scene="4"] .sky{fill:url(#sky-c2b)}
+#stage-c2[data-scene="5"] .sky{fill:url(#sky-c2c)}
+#stage-c3[data-scene="3"] .sky3{fill:url(#sky-c3storm)}
+#stage-c3[data-scene="4"] .sky3{fill:url(#sky-c3after)}
+#stage-c4[data-scene="3"] .sky4{fill:url(#sky-c4dawn)}
+#stage-c4[data-scene="4"] .sky4{fill:url(#sky-c4eve)}
+.chap-head{text-align:center;margin-top:26px}
+.chap-head h2{font-size:1.75rem}
+</style>
+<section class="view" id="view-c1">
+<div class="chap-head">
+<div class="eyebrow sans">story one · drumclog moss · 1 june 1679</div>
+<h2>The Psalm in the Wind</h2>
+</div>
+<div class="stage" id="stage-c1" data-scene="1">
+<svg viewBox="0 0 900 460" aria-label="The moor at Drumclog">
+<defs>
+<linearGradient id="sky-c1m" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#c9d6d2"/><stop offset=".6" stop-color="#e8d9ad"/><stop offset="1" stop-color="#f0d9a4"/>
+</linearGradient>
+<linearGradient id="sky-c1n" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#b9c4bd"/><stop offset="1" stop-color="#ddd6ae"/>
+</linearGradient>
+<linearGradient id="sky-c1e" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#6d7a92"/><stop offset=".62" stop-color="#c98d5e"/><stop offset="1" stop-color="#eec387"/>
+</linearGradient>
+</defs>
+<rect class="sky" width="900" height="460" fill="url(#sky-c1m)"/>
+<g color="#e9dfc2" opacity=".9"><use href="#sym-cloud" class="cloud-drift" x="120" y="46" width="190" height="50"/></g>
+<g color="#e0d4b2" opacity=".8"><use href="#sym-cloud" class="cloud-drift c2" x="-60" y="104" width="150" height="40"/></g>
+<g class="sv on3" font-size="19" font-style="italic" fill="#6a5a38">
+<text class="psalmword" id="pw1" x="330" y="220">More glorious thou</text>
+<text class="psalmword" id="pw2" x="470" y="188">than hills of prey,</text>
+<text class="psalmword" id="pw3" x="560" y="232">more excellent art far…</text>
+</g>
+<path d="M40 282 C70 254 116 248 148 256 C176 262 196 274 206 282 Z" fill="#7d7f58"/>
+<path d="M0 282 C150 276 320 272 480 270 C650 268 790 272 900 268 L900 460 L0 460 Z" fill="#8a8a63"/>
+<path d="M0 308 C170 300 380 296 570 296 C710 296 830 300 900 298 L900 460 L0 460 Z" fill="#77794f"/>
+<g class="sv on1 on2 on3 on4">
+<g color="#2f2818"><use href="#sym-figure" x="800" y="246" width="12" height="28"/></g>
+<path d="M806 252 L818 246" stroke="#2f2818" stroke-width="2"/>
+</g>
+<g id="watch-puff" class="sv on1" opacity="0">
+<circle cx="824" cy="240" r="7" fill="#efe8d2" opacity=".9"/>
+<circle cx="835" cy="234" r="5" fill="#efe8d2" opacity=".7"/>
+<path d="M816 244 L810 236 M824 231 L824 222 M832 243 L840 238" stroke="#c98d3e" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+<rect id="hot-watch" class="hot sv on1" x="660" y="190" width="230" height="110" fill="transparent" onclick="watchTap()" aria-label="Tap the far hilltop"/>
+<path d="M470 460 C560 372 690 326 900 316 L900 460 Z" fill="#5c6b45"/>
+<path d="M0 460 L0 302 C120 290 250 294 350 308 C430 318 466 332 486 348 L486 460 Z" fill="#4d5c3c"/>
+<ellipse cx="336" cy="300" rx="64" ry="20" fill="#556548"/>
+<path d="M0 460 L0 404 C150 386 330 372 500 368 C670 364 800 374 900 384 L900 460 Z" fill="#5a6a4c"/>
+<path d="M340 390 C480 378 640 376 762 386" stroke="#3a4a38" stroke-width="4" fill="none" opacity=".75"/>
+<ellipse cx="500" cy="404" rx="70" ry="15" fill="#41533f"/>
+<ellipse cx="602" cy="430" rx="56" ry="13" fill="#41533f"/>
+<ellipse cx="428" cy="438" rx="40" ry="11" fill="#41533f"/>
+<g stroke="#38452f" stroke-width="1.6" fill="none" stroke-linecap="round">
+<path d="M470 398 L470 378 M478 402 L478 384 M542 394 L542 374 M550 398 L550 382 M612 422 L612 404 M620 426 L620 408 M420 430 L420 414"/>
+</g>
+<g fill="#efe8d2">
+<circle cx="404" cy="394" r="1.8"/><circle cx="411" cy="398" r="1.4"/>
+<circle cx="562" cy="388" r="1.8"/><circle cx="569" cy="392" r="1.4"/>
+<circle cx="666" cy="406" r="1.8"/><circle cx="659" cy="410" r="1.4"/>
+<circle cx="332" cy="412" r="1.8"/><circle cx="339" cy="416" r="1.4"/>
+</g>
+<use href="#sym-farm" x="16" y="288" width="70" height="34"/>
+<g color="#39462e">
+<use href="#sym-tuft" x="120" y="404" width="26" height="18"/><use href="#sym-tuft" x="240" y="428" width="26" height="18"/>
+<use href="#sym-tuft" x="700" y="420" width="26" height="18"/><use href="#sym-tuft" x="806" y="380" width="24" height="16"/>
+</g>
+<g class="sv on1 on2 on3 on4" color="#2f2818">
+<ellipse cx="220" cy="330" rx="150" ry="14" fill="#455439" opacity=".7"/>
+<use href="#sym-elder" x="316" y="254" width="18" height="42"/>
+<rect x="332" y="268" width="9" height="7" fill="#2f2818"/>
+<use href="#sym-figure" x="140" y="272" width="14" height="32"/><use href="#sym-figure" x="162" y="278" width="14" height="32"/>
+<use href="#sym-figure" x="184" y="270" width="14" height="32"/><use href="#sym-figure" x="206" y="280" width="14" height="32"/>
+<use href="#sym-figure" x="228" y="272" width="14" height="32"/><use href="#sym-figure" x="252" y="282" width="14" height="32"/>
+<use href="#sym-figure" x="274" y="274" width="14" height="32"/>
+<use href="#sym-shawl" x="150" y="304" width="15" height="30"/><use href="#sym-shawl" x="176" y="308" width="15" height="30"/>
+<use href="#sym-shawl" x="204" y="306" width="15" height="30"/>
+<use href="#sym-bairn" x="226" y="314" width="9" height="19"/><use href="#sym-bairn" x="196" y="318" width="9" height="19"/>
+<use href="#sym-figure" x="248" y="310" width="14" height="32"/><use href="#sym-figure" x="286" y="306" width="14" height="32"/>
+</g>
+<g class="sv on1" >
+<use href="#sym-sheep" x="90" y="356" width="24" height="16"/>
+<use href="#sym-sheep" x="124" y="366" width="20" height="13"/>
+</g>
+<g class="sv on3" color="#2f2818">
+<use href="#sym-elder" x="64" y="330" width="15" height="35"/><use href="#sym-elder" x="88" y="336" width="15" height="35"/>
+<use href="#sym-elder" x="112" y="332" width="15" height="35"/>
+<use href="#sym-shawl" x="136" y="338" width="14" height="28"/><use href="#sym-bairn" x="156" y="346" width="9" height="18"/>
+</g>
+<g class="sv on2 on3 on4" color="#33291d">
+<use href="#sym-rider" x="828" y="292" width="38" height="29"/>
+<use href="#sym-rider" x="790" y="306" width="38" height="29"/>
+<use href="#sym-rider" x="752" y="320" width="38" height="29"/>
+<use href="#sym-rider" x="714" y="332" width="38" height="29"/>
+<use href="#sym-rider" x="676" y="344" width="38" height="29"/>
+<path d="M844 286 L844 270 L862 274 L844 280" fill="#8c3129" stroke="#33291d" stroke-width="1"/>
+</g>
+<g class="sv on4" color="#33291d">
+<use href="#sym-rider" x="640" y="336" width="40" height="31"/>
+<use href="#sym-rider" x="600" y="352" width="40" height="31"/>
+</g>
+<g id="bog-stuck" class="sv on4" opacity="0">
+<g color="#33291d" transform="rotate(-14 520 396)"><use href="#sym-rider" x="496" y="380" width="42" height="33"/></g>
+<g color="#33291d" transform="rotate(11 596 420)"><use href="#sym-rider" x="574" y="408" width="40" height="31"/></g>
+<path d="M488 412 C496 406 504 406 512 412 M560 434 C570 428 580 428 590 434 M620 424 C627 419 634 419 641 424" stroke="#8fa08a" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g>
+<polygon id="hot-bog" class="hot sv on4" points="300,452 336,376 520,362 740,380 772,452" fill="transparent" onclick="bogTap()" aria-label="Tap the soft moss"/>
+<g class="sv on5" color="#2f2818">
+<g transform="scale(-1,1) translate(-900,0)"><use href="#sym-rider" x="560" y="330" width="46" height="36"/></g>
+<path d="M120 320 C200 330 280 344 330 366" stroke="#3f4c33" stroke-width="3" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
+<div class="scenecard">
+<div class="scene active" data-n="1">
+<p class="first">It is a Sunday morning in June, 1679, and this church meeting is against the law. The King commands these families to worship his way. They will not, so they have walked out onto the open moss at Drumclog to pray and sing under the sky.</p>
+<p>Look at them: farmers, grandmothers, and babies. Thomas Brownlee, laird of the little farm called Torfoot, is here with his wife and children. His own house lies far down the valley, and on the high ground stands the <b>watchman</b>.</p>
+<p class="hint" id="hint-c1s1">keep watch: tap the far hilltop</p>
+<div class="reveal" id="rev-c1s1">
+<p><b>CRACK!</b> The watchman's musket. He comes running down through the heather, waving his arms. Soldiers: Claverhouse's dragoons, riding straight for the meeting.</p>
+</div>
+</div>
+<div class="scene" data-n="2">
+<p class="first">The dragoons pour down the far slope: trained soldiers on strong horses, under a commander named Claverhouse who shows mercy to no one. Every eye turns to the minister, old Mr&nbsp;Douglas, standing on the knoll with his Bible open.</p>
+<p class="ask">What will the minister do?</p>
+<div class="choices">
+<button class="choice" onclick="pick(this,'c1s2')">Run for the hills!</button>
+<button class="choice" onclick="pick(this,'c1s2')">Hide everyone in the heather!</button>
+<button class="choice" onclick="pick(this,'c1s2')">Keep going. Finish the sermon.</button>
+</div>
+<div class="reveal" id="rev-c1s2">
+<span class="truth">here is what really happened</span>
+<p>He finished the sermon, calm as the morning. <b>“I have done,”</b> he said, closing the book.</p>
+<p class="speech">“You have got the theory,—now for the practice; you know your duty; self-defence is always lawful.”</p>
+<p>Then he prayed:</p>
+<p class="speech" style="text-align:center;border:none;padding:0"><b>“Lord, spare the green, and take the ripe.”</b></p>
+<p class="gloss">The grey-haired men were asking God that if anyone fell that day, it would be the old, and the young would be spared.</p>
+</div>
+</div>
+<div class="scene" data-n="3">
+<p class="first">Now watch the old ones. The mothers, the children, and the aged men walk slowly to safer ground at the rear, without any hurry at all. The old men take off their bonnets, and their white hair streams in the wind.</p>
+<p>And as they go, <b>they sing</b>: a psalm, to the old tune called The Martyrs. The wind carries it across the moss to the farmers standing in their ranks, and the whole line answers with three cheers.</p>
+<p class="hint" id="hint-c1s3">tap to raise the psalm</p>
+<div style="text-align:center"><button class="btn ghost" id="btn-psalm" onclick="raisePsalm()">Raise the psalm</button></div>
+<div class="reveal" id="rev-c1s3">
+<p class="speech" style="text-align:center;border:none;padding:0">“Those that were stout of heart are spoil’d,<br>they sleep their sleep outright;<br>and none of these their hands did find,<br>that were the men of might.”</p>
+<p class="gloss">Psalm 76, as Scottish families sang it. The psalm says that the strong and cruel do not win in the end. The tune called The Martyrs is still sung in Scotland today.</p>
+</div>
+</div>
+<div class="scene" data-n="4">
+<p class="first">Claverhouse sends a rider with an offer: surrender, and hand over your leaders. The farmers refuse, and the charge begins, big horses and bright swords thundering down the slope.</p>
+<p>But look between the two armies. A wide, dark <b>bog</b> lies across the middle, and the dragoons do not know this ground. The farmers do. They have cut peat and chased sheep here all their lives.</p>
+<p class="hint" id="hint-c1s4">where would you never ride a horse? tap that ground</p>
+<div class="reveal" id="rev-c1s4">
+<p><b>Right there, in the soft moss.</b> The heavy horses plunge in and stick fast. Riders tumble. The farmers stand firm on ground they have known since they were small, and their line holds like a stone wall.</p>
+<p>By afternoon the King's dragoons are fleeing over the hills, and Claverhouse gallops all the way to Glasgow <b>without his helmet</b>.</p>
+</div>
+</div>
+<div class="scene" data-n="5">
+<p class="first">That evening Thomas rode down the long valley to Torfoot, to his own doorstep, where his children came running out to meet him. The farmers had won. It was the one clear victory their cause would ever have.</p>
+<p>But Thomas did not want his children to think a battle was a game. He had seen brave men fall on both sides. Of such sights he said: <b>“May I never witness them again.”</b></p>
+<div class="award">
+<svg aria-hidden="true"><use href="#b-psalm"/></svg>
+<div><b>badge earned: the psalm in the wind</b></div>
+<div class="kicker sans" style="font-size:.8rem;margin-top:4px">Drumclog Moss, the first of June, 1679</div>
+</div>
+<details class="truthbox">
+<summary>Did this really happen?</summary>
+<div class="inner">
+<p><b>Yes.</b> The Battle of Drumclog was fought on Sunday, 1 June 1679, and it stands in the histories of Scotland. The watchman's shot, the minister's words, the prayer, the psalm, and the bog all come from Thomas's own account of the day.</p>
+<p>The family printed that account in 1822, and you can still read every word of it. It begins: <i>“It was a fair Sabbath morning…”</i></p>
+</div>
+</details>
+<div style="text-align:center;margin-top:20px">
+<button class="btn gold" onclick="go('map')">Back to the map →</button>
+</div>
+</div>
+<div class="pager">
+<button class="btn ghost" id="prev-c1" onclick="pg('c1',-1)" aria-label="Previous page">←</button>
+<div class="dots" id="dots-c1" aria-hidden="true"></div>
+<button class="btn" id="next-c1" onclick="pg('c1',1)">Turn the page →</button>
+</div>
+</div>
+</section>
+<section class="view" id="view-c2">
+<div class="chap-head">
+<div class="eyebrow sans">story two · bothwell brig · 22 june 1679</div>
+<h2>The Banner</h2>
+</div>
+<div class="stage" id="stage-c2" data-scene="1">
+<svg viewBox="0 0 900 460" aria-label="The bridge at Bothwell">
+<defs>
+<linearGradient id="sky-c2a" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#c3d2cf"/><stop offset="1" stop-color="#e7ddb4"/>
+</linearGradient>
+<linearGradient id="sky-c2b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#9aa096"/><stop offset="1" stop-color="#c9c0a0"/>
+</linearGradient>
+<linearGradient id="sky-c2c" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#232b44"/><stop offset=".7" stop-color="#43507a"/><stop offset="1" stop-color="#6a5f7d"/>
+</linearGradient>
+</defs>
+<rect class="sky" width="900" height="460" fill="url(#sky-c2a)"/>
+<g class="sv on5"><circle cx="740" cy="80" r="26" fill="#e9e4cf" opacity=".9"/><circle cx="731" cy="74" r="22" fill="#43507a" opacity="0"/></g>
+<g color="#ddd2b2" opacity=".85"><use href="#sym-cloud" class="cloud-drift" x="80" y="50" width="180" height="48"/></g>
+<g class="sv on1 on2 on3 on4" color="#a8a494" opacity=".65">
+<use href="#sym-cloud" x="300" y="180" width="150" height="42"/>
+<use href="#sym-cloud" x="560" y="196" width="120" height="36"/>
+</g>
+<path d="M0 240 C160 216 300 232 460 222 C640 210 760 228 900 214 L900 460 L0 460 Z" fill="#7d7f5a"/>
+<g fill="#4e5f38">
+<ellipse cx="140" cy="278" rx="34" ry="19"/><ellipse cx="182" cy="284" rx="26" ry="15"/><ellipse cx="108" cy="286" rx="22" ry="13"/>
+<ellipse cx="796" cy="272" rx="30" ry="17"/><ellipse cx="836" cy="278" rx="24" ry="14"/>
+</g>
+<g fill="#3d4b30">
+<ellipse cx="160" cy="288" rx="20" ry="11"/><ellipse cx="816" cy="284" rx="18" ry="10"/>
+</g>
+<path d="M0 314 L900 292 L900 384 L0 406 Z" fill="#71879c"/>
+<path d="M60 358 C100 354 130 362 170 358 M300 352 C340 348 370 356 410 352 M600 338 C640 334 670 342 710 338" stroke="#8ca0b2" stroke-width="2.4" fill="none" opacity=".8"/>
+<path d="M292 334 L292 274 C340 264 388 258 452 254 C520 250 578 252 616 256 L616 324
+L596 325 C596 294 566 294 566 326 L536 328 C536 296 506 296 506 329
+L476 330 C476 298 446 298 446 331 L416 332 C416 300 386 300 386 333 L356 334 C356 304 322 304 322 334 Z" fill="#9a7355"/>
+<path d="M292 274 C340 264 388 258 452 254 C520 250 578 252 616 256 L616 264 C578 260 520 258 452 262 C388 266 340 272 292 282 Z" fill="#7d5b42"/>
+<path d="M300 302 L610 290 M306 318 L612 308" stroke="#7d5b42" stroke-width="1.4" opacity=".5"/>
+<rect x="452" y="214" width="34" height="44" fill="#8f6749"/>
+<path d="M452 214 L452 207 L459 207 L459 214 M466 214 L466 207 L473 207 L473 214 M480 214 L480 207 L486 207 L486 214" fill="#8f6749"/>
+<path d="M462 258 C462 240 476 240 476 258 Z" fill="#3f3227"/>
+<path d="M0 460 L0 372 C200 388 420 380 620 396 C740 404 830 420 900 436 L900 460 Z" fill="#4d5c3c"/>
+<g class="sv on1 on2 on3 on4" color="#3a2c20">
+<path d="M642 242 C662 236 678 240 700 236 C724 232 748 236 772 232 C800 228 830 232 858 228 L888 226 L888 246 C830 252 760 254 700 258 L642 260 Z" fill="#3a2c20" opacity=".8"/>
+<path d="M652 236 L652 226 M700 232 L700 220 M760 228 L760 216 M820 226 L820 214 M866 222 L866 210" stroke="#3a2c20" stroke-width="2.4" opacity=".8"/>
+<use href="#sym-rider" x="660" y="206" width="34" height="26"/><use href="#sym-rider" x="710" y="200" width="34" height="26"/>
+<use href="#sym-rider" x="762" y="196" width="34" height="26"/><use href="#sym-rider" x="816" y="192" width="34" height="26"/>
+<path d="M700 196 L700 180 L716 184 L700 190 M800 188 L800 172 L816 176 L800 182" fill="#8c3129"/>
+</g>
+<g class="sv on1 on2 on3 on4" color="#2f2818">
+<use href="#sym-figure" x="120" y="386" width="15" height="35"/><use href="#sym-figure" x="146" y="392" width="15" height="35"/>
+<use href="#sym-figure" x="172" y="388" width="15" height="35"/><use href="#sym-figure" x="200" y="394" width="15" height="35"/>
+<use href="#sym-figure" x="230" y="390" width="15" height="35"/>
+<circle cx="86" cy="414" r="12" fill="none" stroke="#2f2818" stroke-width="3.4"/>
+<path d="M76 402 L118 388 L124 396 L84 412 Z" fill="#2f2818"/>
+</g>
+<g class="sv on1 on2 on3">
+<g class="flagwave"><use href="#sym-banner" x="262" y="352" width="86" height="57"/></g>
+</g>
+<g class="sv on2" id="barrelgroup">
+<g id="barrel" class="hot" onclick="barrelTap()" aria-label="Tap the barrel">
+<path d="M560 380 C548 380 542 396 542 414 C542 432 548 448 560 448 L612 448 C624 448 630 432 630 414 C630 396 624 380 612 380 Z" fill="#7a5c34"/>
+<path d="M552 392 L620 392 M548 414 L624 414 M552 436 L620 436" stroke="#553d1e" stroke-width="2.4"/>
+<path d="M560 380 L560 448 M586 378 L586 450 M612 380 L612 448" stroke="#553d1e" stroke-width="2"/>
+<ellipse id="barrel-lid" cx="586" cy="380" rx="44" ry="9" fill="#8d6c3e" stroke="#553d1e" stroke-width="2"/>
+</g>
+<g id="raisins">
+<circle class="raisin" style="animation-delay:.05s" cx="566" cy="376" r="4" fill="#4a2d3a"/>
+<circle class="raisin" style="animation-delay:.15s" cx="582" cy="370" r="4.5" fill="#3c2430"/>
+<circle class="raisin" style="animation-delay:.24s" cx="598" cy="374" r="4" fill="#4a2d3a"/>
+<circle class="raisin" style="animation-delay:.33s" cx="610" cy="368" r="4.2" fill="#3c2430"/>
+<circle class="raisin" style="animation-delay:.42s" cx="574" cy="364" r="3.6" fill="#54343f"/>
+<circle class="raisin" style="animation-delay:.5s" cx="592" cy="360" r="4.4" fill="#4a2d3a"/>
+<circle class="raisin" style="animation-delay:.6s" cx="620" cy="376" r="3.8" fill="#3c2430"/>
+<circle class="raisin" style="animation-delay:.7s" cx="556" cy="368" r="3.4" fill="#54343f"/>
+</g>
+</g>
+<g class="sv on3" color="#2f2818">
+<use href="#sym-rider" x="400" y="380" width="52" height="40"/>
+<path d="M436 388 L470 366" stroke="#2f2818" stroke-width="3" stroke-linecap="round"/>
+<use href="#sym-figure" x="360" y="398" width="16" height="37"/>
+<use href="#sym-figure" x="486" y="402" width="16" height="37"/>
+<use href="#sym-figure" x="512" y="398" width="16" height="37"/>
+</g>
+<g class="sv on4">
+<g id="wrapA" class="hot" onclick="wrapTap()" aria-label="Wind the banner">
+<path d="M420 344 L420 452" stroke="#4a3826" stroke-width="5" stroke-linecap="round"/>
+<g class="flagwave">
+<path d="M424 350 L560 356 L534 376 L560 396 L424 402 Z" fill="#2e4a7d"/>
+<path d="M424 402 L560 396 L424 388 Z" fill="#8c3129"/>
+<path d="M438 368 L528 372 M438 382 L518 385" stroke="#d9a33c" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/>
+</g>
+</g>
+<g id="wrapB" style="display:none" class="hot" onclick="wrapTap()">
+<path d="M420 344 L420 452" stroke="#4a3826" stroke-width="5" stroke-linecap="round"/>
+<path d="M424 350 L506 354 L490 368 L506 382 L424 386 Z" fill="#2e4a7d"/>
+<path d="M424 386 L506 382 L424 376 Z" fill="#8c3129"/>
+<g color="#2f2818"><use href="#sym-figure" x="446" y="386" width="24" height="56"/></g>
+<path d="M450 402 C458 398 466 398 476 404 L474 412 C464 407 458 407 452 410 Z" fill="#2e4a7d"/>
+</g>
+<g id="wrapC" style="display:none">
+<path d="M420 344 L420 452" stroke="#4a3826" stroke-width="5" stroke-linecap="round"/>
+<g color="#2f2818"><use href="#sym-figure" x="446" y="386" width="24" height="56"/></g>
+<path d="M450 400 C460 394 466 396 476 402 L474 410 C464 404 458 404 452 408 Z" fill="#2e4a7d"/>
+<path d="M452 412 C462 406 468 408 478 414 L476 422 C466 416 460 416 454 420 Z" fill="#8c3129"/>
+<path d="M454 424 C464 418 470 420 478 426 L476 432 C468 428 462 428 456 432 Z" fill="#2e4a7d"/>
+<path d="M470 396 L492 368" stroke="#8a8a74" stroke-width="3" stroke-linecap="round"/>
+</g>
+</g>
+<g class="sv on5" color="#242031">
+<path d="M0 460 L0 400 C240 420 560 420 900 442 L900 460 Z" fill="#20242e"/>
+<use href="#sym-figure" x="360" y="404" width="14" height="33"/><use href="#sym-figure" x="384" y="408" width="14" height="33"/>
+<use href="#sym-figure" x="408" y="404" width="14" height="33"/><use href="#sym-figure" x="432" y="410" width="14" height="33"/>
+<use href="#sym-figure" x="456" y="406" width="14" height="33"/><use href="#sym-figure" x="480" y="410" width="14" height="33"/>
+<use href="#sym-figure" x="300" y="398" width="16" height="37"/>
+<path d="M308 402 L308 380" stroke="#242031" stroke-width="2.6"/>
+<use href="#sym-figure" x="530" y="400" width="16" height="37"/>
+<path d="M538 404 L538 382" stroke="#242031" stroke-width="2.6"/>
+</g>
+</svg>
+</div>
+<div class="scenecard">
+<div class="scene active" data-n="1">
+<p class="first">Three weeks after Drumclog, the King sends a real army: thousands of soldiers, with cannon and generals. The farmers gather where the old stone bridge crosses the River Clyde, at <b>Bothwell Brig</b>. If they can hold the bridge, the army cannot cross.</p>
+<p>And they do hold it. For one whole hour Thomas's gunners sweep the bridge, and the great army cannot take one yard of it. But the gunpowder is running low. Word goes back down the line: <i>send up the ammunition!</i></p>
+</div>
+<div class="scene" data-n="2">
+<p class="first">A cart rattles up from the rear carrying one last barrel, the powder they have been begging for. Thomas himself knocks out the head of the barrel.</p>
+<p class="hint" id="hint-c2s2">open it: tap the barrel</p>
+<div class="reveal" id="rev-c2s2">
+<p><b>Raisins.</b> The barrel is full to the brim with raisins. Someone, by treachery or by a terrible mistake, has sent a barrel of dried fruit to a battle instead of gunpowder.</p>
+<p class="speech">“My heart sunk within me,” Thomas said afterward.</p>
+<p>A pale officer asks what must be done. The answer comes back around the circle: <b>“Conquer or die… We have our swords yet.”</b></p>
+</div>
+</div>
+<div class="scene" data-n="3">
+<p class="first">Without powder the bridge cannot be held. The army crosses. The battle is lost, and everyone knows it. Through the smoke comes Sir Robert Hamilton, the general, hurt and weary, lifted onto a stray horse.</p>
+<p>Nearby, surrounded, the great flag of the cause still flies: blue and scarlet, with letters of gold stitched across it, <b>CHRIST'S CROWN AND COVENANT</b>. The general points his sword at three officers he trusts.</p>
+<p class="ask">The day is lost. What matters most now?</p>
+<div class="choices">
+<button class="choice" onclick="pick(this,'c2s3')">Save yourself, and live to fight again.</button>
+<button class="choice" onclick="pick(this,'c2s3')">Save the cannons.</button>
+<button class="choice" onclick="pick(this,'c2s3')">Save the flag.</button>
+</div>
+<div class="reveal" id="rev-c2s3">
+<span class="truth">here is what really happened</span>
+<p class="speech">“You Paton; <b>you Brownlee of Torfoot</b>, and you Halhead; <b>let not that flag fall into the hands of these incarnate devils.</b> We have lost the battle, but by the grace of God, neither Dalzell, nor Clavers shall say that he took our colours.”</p>
+<p class="gloss">On that flag was written everything these families had suffered for, and the general trusted Thomas <b>by name</b> to save it.</p>
+</div>
+</div>
+<div class="scene" data-n="4">
+<p class="first">Thomas and his friends cut their way to the flagstaff. The enemy is everywhere, and there is no time to carry a great streaming banner through them all. The flag is already torn to ribbons. But it is their flag, and it is still flying.</p>
+<p>So Thomas does the only thing left. He tears the banner from its staff.</p>
+<p class="hint" id="hint-c2s4">wind the banner round him: tap it three times</p>
+<div class="reveal" id="rev-c2s4">
+<p>Round and round it goes, under his coat, against his heart. Then Thomas Brownlee cut his way out through the King's army carrying the colours, as he put it, <b>“flying at the sword's point.”</b></p>
+</div>
+</div>
+<div class="scene" data-n="5">
+<p class="first">But his faithful horse, the one that had carried him through every danger since the spring, was struck in the fray, and fell. When Thomas opened his eyes, rough hands had hold of him. He was a <b>prisoner</b>.</p>
+<p>And the flag? The general had sworn that neither of the King's commanders would ever say he took the Covenant's colours. <b>Neither of them ever could.</b></p>
+<p>Night falls. Thomas is marched away east with hundreds of other prisoners, toward Edinburgh and the cold grey sea. If you want to know what happened to him, you must follow.</p>
+<div class="award">
+<svg aria-hidden="true"><use href="#b-banner"/></svg>
+<div><b>badge earned: the banner</b></div>
+<div class="kicker sans" style="font-size:.8rem;margin-top:4px">Bothwell Brig, the twenty-second of June, 1679</div>
+</div>
+<details class="truthbox">
+<summary>Did this really happen?</summary>
+<div class="inner">
+<p><b>Yes.</b> The Battle of Bothwell Brig was fought on 22 June 1679. The barrel of raisins, the general's charge to <i>“you Brownlee of Torfoot,”</i> and the flag wound round Thomas's body all come from the family's own account, printed in 1822.</p>
+<p>Real Covenanter banners stitched with <i>“For Christ's Crown and Covenant”</i> hang in Scottish museums, and you can stand in front of them today.</p>
+</div>
+</details>
+<div style="text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="btn gold" onclick="go('c3')">Follow him → Story Three</button>
+<button class="btn ghost" onclick="go('map')">Back to the map</button>
+</div>
+</div>
+<div class="pager">
+<button class="btn ghost" id="prev-c2" onclick="pg('c2',-1)" aria-label="Previous page">←</button>
+<div class="dots" id="dots-c2" aria-hidden="true"></div>
+<button class="btn" id="next-c2" onclick="pg('c2',1)">Turn the page →</button>
+</div>
+</div>
+</section>
+<style>
+#stage-c3 .sky3{fill:url(#sky-c3night)}
+#stage-c3[data-scene="2"] .sky3{fill:url(#sky-c3day)}
+#stage-c3[data-scene="5"] .sky3{fill:url(#sky-c3dawn)}
+#stage-c3[data-scene="3"] #stormgroup{animation:heave 2.6s ease-in-out infinite}
+#holdbar{height:12px;border-radius:999px;background:var(--line);max-width:320px;margin:10px auto;overflow:hidden}
+#holdfill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--gold-bright));transition:width .12s linear}
+</style>
+<section class="view" id="view-c3">
+<div class="chap-head">
+<div class="eyebrow sans">story three · edinburgh → the north sea · winter 1679</div>
+<h2>The Ship and the Storm</h2>
+</div>
+<div class="stage" id="stage-c3" data-scene="1">
+<svg viewBox="0 0 900 460" aria-label="Greyfriars, the ship, and the storm">
+<defs>
+<linearGradient id="sky-c3night" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1b2238"/><stop offset=".75" stop-color="#33405e"/><stop offset="1" stop-color="#4c5470"/>
+</linearGradient>
+<linearGradient id="sky-c3day" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#9fb0b4"/><stop offset="1" stop-color="#cfd3bc"/>
+</linearGradient>
+<linearGradient id="sky-c3storm" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#181f30"/><stop offset="1" stop-color="#2e3c50"/>
+</linearGradient>
+<linearGradient id="sky-c3after" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#5e6a80"/><stop offset="1" stop-color="#9aa3a4"/>
+</linearGradient>
+<linearGradient id="sky-c3dawn" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8fa0b0"/><stop offset=".6" stop-color="#e8c48e"/><stop offset="1" stop-color="#f0d9a4"/>
+</linearGradient>
+</defs>
+<rect class="sky3" width="900" height="460" fill="url(#sky-c3night)"/>
+<g class="sv on1">
+<g id="stars" opacity=".45">
+<circle cx="120" cy="70" r="2" fill="#efe8d2"/><circle cx="240" cy="46" r="1.6" fill="#efe8d2"/>
+<circle cx="340" cy="90" r="2.2" fill="#efe8d2"/><circle cx="470" cy="40" r="1.7" fill="#efe8d2"/>
+<circle cx="560" cy="80" r="2" fill="#efe8d2"/><circle cx="660" cy="50" r="1.6" fill="#efe8d2"/>
+<circle cx="790" cy="86" r="2.2" fill="#efe8d2"/><circle cx="710" cy="120" r="1.5" fill="#efe8d2"/>
+<circle cx="180" cy="130" r="1.5" fill="#efe8d2"/><circle cx="420" cy="128" r="1.8" fill="#efe8d2"/>
+<circle cx="86" cy="170" r="1.4" fill="#efe8d2"/><circle cx="620" cy="150" r="1.5" fill="#efe8d2"/>
+</g>
+<path d="M816 84 A26 26 0 1 0 842 122 A21 21 0 1 1 816 84" fill="#efe8d2" opacity=".9"/>
+<rect class="hot" x="0" y="0" width="900" height="200" fill="transparent" onclick="starsTap()" aria-label="Look up: tap the sky"/>
+<g fill="#141a2a">
+<rect x="0" y="196" width="900" height="40"/>
+<path d="M18 196 L34 162 C62 150 98 150 124 160 L136 196 Z"/>
+<rect x="44" y="140" width="14" height="26"/><rect x="66" y="132" width="18" height="34"/><rect x="94" y="142" width="12" height="24"/>
+<path d="M44 140 L44 134 L48 134 L48 140 M54 140 L54 134 L58 134 L58 140 M66 132 L66 126 L71 126 L71 132 M79 132 L79 126 L84 126 L84 132"/>
+<rect x="186" y="158" width="26" height="38"/><rect x="220" y="166" width="22" height="30"/><rect x="250" y="152" width="24" height="44"/><rect x="282" y="164" width="20" height="32"/>
+<rect x="410" y="150" width="26" height="46"/>
+<path d="M406 150 L440 150 L436 143 L410 143 Z"/>
+<path d="M411 143 C411 126 420 118 423 114 M435 143 C435 126 426 118 423 114 M415 143 C420 133 426 133 431 143" stroke="#141a2a" stroke-width="3" fill="none"/>
+<path d="M423 114 L423 104 M420 108 L426 108" stroke="#141a2a" stroke-width="2"/>
+<path d="M756 196 C788 160 842 148 900 152 L900 196 Z"/>
+</g>
+<path d="M0 236 L900 236 L900 460 L0 460 Z" fill="#252a38"/>
+<path d="M0 236 L900 236" stroke="#3a4156" stroke-width="6"/>
+<g color="#3a4156">
+<use href="#sym-stone" x="90" y="290" width="30" height="40"/><use href="#sym-stone" x="180" y="320" width="26" height="34"/>
+<use href="#sym-stone" x="760" y="300" width="30" height="40"/><use href="#sym-stone" x="680" y="336" width="24" height="32"/>
+</g>
+<g fill="#333c52">
+<rect x="118" y="266" width="36" height="48"/><path d="M114 266 L136 250 L158 266 Z"/>
+<rect x="716" y="270" width="32" height="44"/><path d="M712 270 L732 256 L752 270 Z"/>
+<rect x="606" y="330" width="48" height="7"/>
+<path d="M611 337 L611 350 M621 337 L621 350 M639 337 L639 350 M649 337 L649 350" stroke="#333c52" stroke-width="3"/>
+</g>
+<g color="#111522">
+<ellipse cx="450" cy="400" rx="180" ry="16" fill="#1d2230"/>
+<use href="#sym-shawl" x="330" y="356" width="20" height="40"/><use href="#sym-shawl" x="366" y="362" width="20" height="40"/>
+<use href="#sym-shawl" x="402" y="356" width="20" height="40"/><use href="#sym-shawl" x="438" y="364" width="20" height="40"/>
+<use href="#sym-shawl" x="474" y="358" width="20" height="40"/><use href="#sym-shawl" x="510" y="364" width="20" height="40"/>
+<use href="#sym-figure" x="556" y="348" width="15" height="35"/><use href="#sym-figure" x="300" y="350" width="15" height="35"/>
+</g>
+<g color="#0c101c">
+<use href="#sym-figure" x="140" y="380" width="17" height="40"/><path d="M148 384 L148 356" stroke="#0c101c" stroke-width="2.6"/>
+<use href="#sym-figure" x="748" y="384" width="17" height="40"/><path d="M756 388 L756 360" stroke="#0c101c" stroke-width="2.6"/>
+</g>
+</g>
+<g class="sv on2 on3">
+<path d="M0 300 L900 300 L900 460 L0 460 Z" fill="#42586c"/>
+<path d="M0 316 C60 306 120 326 190 316 C260 306 330 326 400 316 C470 306 540 326 610 316 C680 306 750 326 820 316 C860 310 880 314 900 312 L900 340 L0 340 Z" fill="#4f6a80" opacity=".8"/>
+<g id="stormgroup">
+<use href="#sym-ship" x="330" y="196" width="220" height="162"/>
+</g>
+</g>
+<g class="sv on3">
+<path d="M0 356 C80 336 160 366 250 348 C340 330 430 366 520 346 C610 328 700 364 790 344 C840 334 880 344 900 340 L900 460 L0 460 Z" fill="#33475c"/>
+<path d="M60 350 C90 336 120 336 150 350 M330 346 C360 330 392 330 420 346 M640 342 C670 326 702 326 730 342" stroke="#7e97a8" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M830 300 L900 210 L900 330 Z" fill="#1a2230"/>
+<path d="M20 90 L60 120 M120 60 L150 96 M700 70 L670 110" stroke="#8fa2b4" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>
+</g>
+<g class="sv on4">
+<path d="M0 320 L900 320 L900 460 L0 460 Z" fill="#42586c"/>
+<path d="M0 336 C80 322 180 344 280 332 C400 318 520 344 640 330 L640 460 L0 460 Z" fill="#3a4f63"/>
+<path d="M540 460 L556 332 L600 300 L680 284 L900 272 L900 460 Z" fill="#4a463c"/>
+<path d="M560 380 L566 322 M584 400 L590 312 M612 420 L618 304 M650 430 L654 296 M702 436 L704 290 M762 440 L764 284 M832 446 L833 280" stroke="#3c382f" stroke-width="4" opacity=".65"/>
+<path d="M556 332 L600 300 L680 284 L900 272 L900 294 C800 298 702 304 624 318 C592 324 566 328 556 332 Z" fill="#46543a"/>
+<path d="M120 460 L128 372 L152 356 L176 372 L184 460 Z" fill="#3f3c33"/>
+<path d="M128 372 L152 356 L176 372 L168 379 L152 366 L136 379 Z" fill="#46543a"/>
+<path d="M330 372 L470 366 L440 412 L370 416 Z" fill="#241e14" transform="rotate(-9 400 390)"/>
+<path d="M368 372 L346 306" stroke="#241e14" stroke-width="5" stroke-linecap="round"/>
+<path d="M430 366 L588 332" stroke="#3b3120" stroke-width="7" stroke-linecap="round"/>
+<path d="M560 380 L590 324 L640 336 L648 384 Z" fill="#242c22"/>
+<g color="#11150f">
+<use href="#sym-figure" x="596" y="316" width="11" height="26"/><use href="#sym-figure" x="612" y="320" width="11" height="26"/>
+<use href="#sym-figure" x="700" y="268" width="11" height="26"/><use href="#sym-figure" x="716" y="264" width="11" height="26"/>
+<use href="#sym-figure" x="734" y="268" width="11" height="26"/>
+</g>
+<path d="M814 282 L817 208 L839 208 L842 282 Z" fill="#39443a"/>
+<path d="M812 208 L828 186 L844 208 Z" fill="#39443a"/>
+<rect x="806" y="282" width="44" height="8" fill="#39443a"/>
+<rect x="800" y="290" width="56" height="6" fill="#333d34"/>
+</g>
+<g class="sv on5">
+<path d="M0 250 C140 218 300 240 460 226 C620 212 760 232 900 218 L900 460 L0 460 Z" fill="#8a8a63"/>
+<path d="M0 460 L0 300 C200 282 420 300 620 322 C740 334 830 350 900 366 L900 460 Z" fill="#5c6b45"/>
+<path d="M880 430 C700 380 500 356 300 344 C200 338 100 340 20 348" stroke="#8d8468" stroke-width="9" fill="none" opacity=".75" stroke-linecap="round"/>
+<use href="#sym-farm" x="60" y="308" width="78" height="38"/>
+<g color="#2f2818"><use href="#sym-figure" x="600" y="352" width="13" height="30"/></g>
+<g color="#39462e">
+<use href="#sym-tuft" x="180" y="392" width="26" height="18"/><use href="#sym-tuft" x="420" y="410" width="26" height="18"/>
+<use href="#sym-tuft" x="700" y="430" width="26" height="18"/>
+</g>
+</g>
+</svg>
+</div>
+<div class="scenecard">
+<div class="scene active" data-n="1">
+<p class="first">Edinburgh. The prisoners of Bothwell, hundreds of them, are penned into a corner of the churchyard called <b>Greyfriars</b>, under the walls of the castle. There they stay through summer, through autumn, and into the frost: five whole months. Would you like to see their roof?</p>
+<p class="hint" id="hint-c3s1">look up: tap the sky</p>
+<div class="reveal" id="rev-c3s1">
+<p><b>Stars.</b> They had no roof at all, only the open sky, in rain and cold, week after week.</p>
+<p>Strangest of all, most of them could have walked out free almost any day, if they signed a paper saying they had been wrong to stand where they stood. Many signed. <b>Thomas would not.</b></p>
+</div>
+</div>
+<div class="scene" data-n="2">
+<p class="first">One November morning, before their friends in the city knew a thing about it, 257 of the men who would not sign were marched down to the harbour and put aboard a ship called the <b><i>Crown of London</i></b>. Their sentence was banishment: to be carried across the ocean, sold as plantation workers, and never come home.</p>
+<p>Below deck there was room for perhaps a hundred men. They were two hundred and fifty-seven. Before the ship sailed, a prisoner named James Corson sent a last letter to his wife. He wrote:</p>
+<p class="speech">“The consolations of God overbalanced all… they are near their port, and <b>heaven is open for them</b>.”</p>
+<p class="gloss">He meant that whatever happened to the ship, God's people would arrive safe.</p>
+</div>
+<div class="scene" data-n="3">
+<p class="first">The 10th of December, 1679. Off the wild islands of Orkney, in the black of a winter night, a storm catches the <i>Crown of London</i> and drives her toward the cliffs of a headland called <b>Deerness</b>.</p>
+<p>The anchor drags. The wind screams in the rigging.</p>
+<p class="hint" id="hint-c3s3">hold fast: press and hold the button</p>
+<div style="text-align:center">
+<button class="btn" id="btn-hold">HOLD&nbsp;FAST</button>
+<div id="holdbar"><div id="holdfill"></div></div>
+</div>
+<div class="reveal" id="rev-c3s3">
+<p>The cable snaps like thread. The ship strikes the rock and begins to break apart.</p>
+</div>
+</div>
+<div class="scene" data-n="4">
+<p class="first">Then the great mast cracks and falls, and it lands like a <b>bridge</b> from the wreck to the rock. The sailors scramble across it to safety. But the prisoners have been locked below the deck.</p>
+<p>The men smash their own way out through the planking with their bare hands, into the roaring dark, and about forty of them, some say fifty, come through the waves alive. The sea takes all the rest. James Corson had already written where they were bound: <i>they were near their port, and heaven was open for them.</i></p>
+<p>On that headland today stands a stone tower. It reads: <b>FOR CHRIST HIS CROWN & COVENANT. TO THE MEMORY OF 200 COVENANTERS.</b></p>
+<p class="ask" style="margin-bottom:0">Was Thomas one of the few who lived?</p>
+</div>
+<div class="scene" data-n="5">
+<p class="first">The family has given the same answer for three hundred and forty years: <b>yes. Thomas came through the sea.</b> And the old papers agree. Two lists, printed long ago, still exist:</p>
+<div style="text-align:center;margin:14px 0"><button class="btn ghost" id="btn-docs" onclick="showDocs()">Unroll the two lists</button></div>
+<div class="reveal" id="rev-c3s5">
+<div class="doc">
+<div class="doctitle">a cloud of witnesses: the roll of the banished, 1679</div>
+<div class="entry">Parish of Evandale … <b>Thomas Brownlee</b></div>
+<div class="note">his name, among the 257 put aboard the Crown of London</div>
+</div>
+<div class="doc">
+<div class="doctitle">the privy council's fugitive roll, may 1684</div>
+<div class="entry"><b>Thomas Brownlie</b>, portioner of Torfoot</div>
+<div class="note">five years after the wreck, the King's men list Thomas as wanted, at home in Avondale</div>
+</div>
+<p style="margin-top:16px">You cannot put a drowned man on a wanted list. Somehow, through the wreck, the winter sea, and two hundred miles of Scotland with soldiers watching the roads, <b>Thomas Brownlee walked home to Torfoot.</b></p>
+</div>
+<div class="award">
+<svg aria-hidden="true"><use href="#b-wave"/></svg>
+<div><b>badge earned: through the waves</b></div>
+<div class="kicker sans" style="font-size:.8rem;margin-top:4px">Deerness, Orkney, the tenth of December, 1679</div>
+</div>
+<details class="truthbox">
+<summary>Did this really happen?</summary>
+<div class="inner">
+<p><b>Yes, and this story leaves a paper trail.</b> The <i>Crown of London</i> was wrecked off Deerness on 10 December 1679, and the memorial tower has stood on that headland since 1888. The old records say “about forty, some say fifty” lived; the family says one of forty-seven.</p>
+<p>Both printed lists are real. <i>A Cloud of Witnesses</i> names Thomas among the banished, and the Privy Council's roll of 1684 names him wanted, alive, at Torfoot. The list that was meant to hunt him down is the paper that proves he lived.</p>
+</div>
+</details>
+<div style="text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="btn gold" onclick="go('c4')">Walk home with him → Story Four</button>
+<button class="btn ghost" onclick="go('map')">Back to the map</button>
+</div>
+</div>
+<div class="pager">
+<button class="btn ghost" id="prev-c3" onclick="pg('c3',-1)" aria-label="Previous page">←</button>
+<div class="dots" id="dots-c3" aria-hidden="true"></div>
+<button class="btn" id="next-c3" onclick="pg('c3',1)">Turn the page →</button>
+</div>
+</div>
+</section>
+<style>
+#stage-c4 .sky4{fill:url(#sky-c4dusk)}
+#stage-c4[data-scene="2"] .sky4{fill:url(#sky-c4day)}
+</style>
+<section class="view" id="view-c4">
+<div class="chap-head">
+<div class="eyebrow sans">story four · torfoot · the hidden years, 1680–1688</div>
+<h2>The Rider with the Blue Flag</h2>
+</div>
+<div class="stage" id="stage-c4" data-scene="1">
+<svg viewBox="0 0 900 460" aria-label="The hills above Torfoot">
+<defs>
+<linearGradient id="sky-c4dusk" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3f3a5c"/><stop offset=".65" stop-color="#7a5c74"/><stop offset="1" stop-color="#c98d5e"/>
+</linearGradient>
+<linearGradient id="sky-c4day" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#bccfc9"/><stop offset="1" stop-color="#e8dcae"/>
+</linearGradient>
+<linearGradient id="sky-c4dawn" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e9c88f"/><stop offset=".55" stop-color="#f0d9a4"/><stop offset="1" stop-color="#f6e7c2"/>
+</linearGradient>
+<linearGradient id="sky-c4eve" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#5a628a"/><stop offset=".6" stop-color="#c07d54"/><stop offset="1" stop-color="#edbe7d"/>
+</linearGradient>
+</defs>
+<rect class="sky4" width="900" height="460" fill="url(#sky-c4dusk)"/>
+<g class="sv on3"><circle cx="450" cy="180" r="120" fill="#f8ecc9" opacity=".55" class="kneel-light"/><circle cx="450" cy="180" r="60" fill="#f8ecc9" opacity=".7"/></g>
+<g class="sv on1"><circle cx="150" cy="70" r="2" fill="#efe8d2" opacity=".8"/><circle cx="260" cy="50" r="1.6" fill="#efe8d2" opacity=".8"/><circle cx="700" cy="64" r="2" fill="#efe8d2" opacity=".8"/></g>
+<path d="M0 230 C150 200 300 222 460 208 C620 194 760 214 900 200 L900 460 L0 460 Z" fill="#77794f"/>
+<path d="M0 300 C180 268 380 292 560 276 C720 262 820 280 900 270 L900 460 L0 460 Z" fill="#5c6b45"/>
+<path d="M0 322 C160 314 340 312 480 318 C620 324 760 332 900 342" stroke="#7e93a8" stroke-width="6" fill="none" opacity=".5"/>
+<path d="M0 460 L0 372 C240 352 520 368 740 392 C800 398 860 408 900 416 L900 460 Z" fill="#46543a"/>
+<path d="M0 408 C160 398 330 392 470 396 M530 400 C670 406 790 416 900 428" stroke="#8d8a76" stroke-width="2.6" opacity=".85" stroke-dasharray="6 2"/>
+<use href="#sym-farm" x="600" y="330" width="110" height="54"/>
+<path d="M726 382 L726 362" stroke="#4a3a26" stroke-width="3"/>
+<ellipse cx="726" cy="352" rx="14" ry="12" fill="#4e5f38"/>
+<circle cx="720" cy="348" r="1.7" fill="#a53131"/><circle cx="730" cy="345" r="1.7" fill="#a53131"/><circle cx="733" cy="354" r="1.7" fill="#a53131"/><circle cx="722" cy="357" r="1.5" fill="#a53131"/>
+<g class="sv on4"><rect x="627" y="358" width="6" height="5" fill="#e8b453"/><rect x="646" y="358" width="6" height="5" fill="#e8b453"/></g>
+<g color="#39462e">
+<use href="#sym-tuft" x="120" y="410" width="26" height="18"/><use href="#sym-tuft" x="330" y="424" width="26" height="18"/>
+<use href="#sym-tuft" x="520" y="416" width="26" height="18"/><use href="#sym-tuft" x="790" y="436" width="26" height="18"/>
+</g>
+<g class="sv on1">
+<path d="M120 388 C160 360 260 356 300 384 C260 396 160 398 120 388 Z" fill="#39462e"/>
+<g color="#221c12">
+<use href="#sym-shawl" x="180" y="344" width="16" height="32"/><use href="#sym-shawl" x="206" y="348" width="16" height="32"/>
+<use href="#sym-figure" x="232" y="342" width="13" height="30"/><use href="#sym-figure" x="256" y="348" width="13" height="30"/>
+<use href="#sym-elder" x="150" y="338" width="14" height="33"/>
+</g>
+<g id="lookout" class="hot" onclick="lookoutTap()" aria-label="Find the lookout: tap him">
+<circle cx="430" cy="212" r="26" fill="transparent"/>
+<g color="#221c12"><use href="#sym-figure" x="424" y="196" width="11" height="26"/></g>
+</g>
+</g>
+<g class="sv on2">
+<g color="#2f2818">
+<g transform="scale(-1,1) translate(-900,0)"><use href="#sym-rider" x="380" y="300" width="58" height="45"/></g>
+<g id="riderflag" class="hot" onclick="flagTap()" aria-label="Look at the rider's flag: tap it">
+<path d="M462 296 L462 268" stroke="#2f2818" stroke-width="3"/>
+<path d="M462 268 L494 272 L488 280 L494 288 L462 292 Z" fill="#2e4a7d"/>
+<path d="M462 292 L494 288 L462 284 Z" fill="#8c3129"/>
+<circle cx="478" cy="280" r="20" fill="transparent"/>
+</g>
+</g>
+<g color="#4d4436" opacity=".85">
+<use href="#sym-figure" x="80" y="298" width="9" height="21"/><use href="#sym-figure" x="94" y="302" width="9" height="21"/>
+<use href="#sym-figure" x="108" y="298" width="9" height="21"/><use href="#sym-figure" x="122" y="303" width="9" height="21"/>
+<use href="#sym-figure" x="136" y="299" width="9" height="21"/><use href="#sym-figure" x="150" y="304" width="9" height="21"/>
+</g>
+<g color="#2f2818">
+<use href="#sym-figure" x="620" y="386" width="16" height="37"/>
+<use href="#sym-figure" x="646" y="390" width="15" height="35"/>
+</g>
+</g>
+<g class="sv on3">
+<g fill="#2f2818" transform="translate(418,296) scale(2.6) rotate(14 10 24)">
+<circle cx="10" cy="5" r="4.2"/>
+<path d="M10 9 C5.4 11 4.4 17 5.2 23 L5.2 29 L1.4 37 L4.4 39 L9.4 31 L12.6 31 L12.6 39 L21 39 L21 36 L15.6 35 L15.6 25 C15.6 17 14 11 10 9 Z"/>
+</g>
+<ellipse cx="404" cy="404" rx="16" ry="6" fill="#2f2818"/>
+<ellipse cx="404" cy="401" rx="10" ry="4" fill="#454052"/>
+</g>
+<g class="sv on4" color="#2f2818">
+<use href="#sym-figure" x="330" y="360" width="16" height="38"/>
+<use href="#sym-figure" x="360" y="364" width="15" height="35"/>
+<path d="M344 376 L318 356" stroke="#2f2818" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M120 320 C130 314 142 314 152 320 M160 326 C170 320 182 320 192 326" stroke="#7a6748" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
+<div class="scenecard">
+<div class="scene active" data-n="1">
+<p class="first">Thomas came home to hard years. The government had taken his farm, soldiers had carried off nearly everything his family owned, and his own name stood on the King's list of wanted men. On that same list stood a kinsman whose only crime was written beside his name: <i>“for sheltering his own son.”</i> A man could be outlawed for hiding his own hunted boy.</p>
+<p>The families met anyway, to worship in the hidden folds of the hills, with a lookout on every ridge.</p>
+<p class="hint" id="hint-c4s1">every hidden church needs a lookout: find him and tap him</p>
+<div class="reveal" id="rev-c4s1">
+<p>There he is, on the high ground. It is the same duty the watchman kept at Drumclog, nine dangerous years on. Thomas had lost so much already that, as he said of those days, <i>“what had he to fear?”</i> He went on attending the forbidden meetings.</p>
+</div>
+</div>
+<div class="scene" data-n="2">
+<p class="first">Then one day, hoofbeats. A single trooper rides at full speed, straight for the farm, and behind him on the road comes a whole dark column of people. Thomas's brother John goes pale: <i>“We have not even time to fly!”</i></p>
+<p class="ask">What do you do?</p>
+<div class="choices">
+<button class="choice" onclick="pick(this,'c4s2',true)">Run for the hills!</button>
+<button class="choice" onclick="pick(this,'c4s2',true)">Bar the door!</button>
+<button class="choice" onclick="pick(this,'c4s2',true)">Wait. Look at his flag first.</button>
+</div>
+<div class="reveal" id="rev-c4s2">
+<span class="truth">thomas looked first</span>
+<p>Old soldiers look before they run. Thomas counts one rider, sees that the crowd behind him carries no weapons, and then sees the small flag in the rider's hand: <b>scarlet and blue, the Covenant's own colours.</b></p>
+<p class="speech">“Ha! Welcome, John Howie of Lochgoin! But what news? <b>Lives our country? Lives the good old cause?</b>”</p>
+<p class="speech">“Glorious news… <b>Scotland for ever! She is free.</b>”</p>
+<p class="gloss">It was 1688. The King who had hunted them was gone from the throne, and the killing time was over.</p>
+</div>
+</div>
+<div class="scene" data-n="3">
+<p class="first">Thomas made no reply at all.</p>
+<p>He took off his steel cap, the one that had turned a sword at Drumclog, and laid it in the heather. Then the old soldier knelt down on the open hillside, where anyone could see him. At last, anyone could.</p>
+<p class="speech">“My bleeding country, and thy wailing kirk, and my brethren in the furnace, have come in remembrance before thee. <b>For ever hallowed be thy name.</b>”</p>
+<p class="gloss" style="text-align:center">This page has nothing to tap. Stay a moment.</p>
+</div>
+<div class="scene" data-n="4">
+<p class="first">Soon after, Thomas walked the old battlefield with his brother John, pointing out the places with his drawn sword, and never noticing that he had drawn it.</p>
+<p>He got his farm back. He grew old at his own hearth at Torfoot, with the firelight on his children's faces, and he died in peace, an old man, in the very house the dragoons had once plundered. The farm stayed in the family for a hundred and forty more years.</p>
+<p>And on winter nights, when the wind came down the valley of the Avon, he would begin the way he always began: <b>“And, my children…”</b></p>
+<div class="award">
+<svg aria-hidden="true"><use href="#b-hearth"/></svg>
+<div><b>badge earned: the hearth</b></div>
+<div class="kicker sans" style="font-size:.8rem;margin-top:4px">Torfoot, Avondale, 1688</div>
+</div>
+<details class="truthbox">
+<summary>Did this really happen?</summary>
+<div class="inner">
+<p><b>Yes.</b> The Revolution of 1688 ended the persecution. John Howie of Lochgoin, the rider with the news, was a real neighbour. The wanted list of 1684, the kneeling, the prayer, and the walk over the old field with the drawn sword are all in the family's account. Thomas Brownlee of Torfoot died in peace in 1713.</p>
+<p>Of the whole long line, a descendant later wrote in Scots: <i>“no ane o' a' the lang line o' that name has yet been left o' his God.”</i> Not one of all the long line of that name has yet been left by his God.</p>
+</div>
+</details>
+<div style="text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="btn gold" id="btn-to-epi" onclick="go('epi')">To the Fifth Door →</button>
+<button class="btn ghost" onclick="go('map')">Back to the map</button>
+</div>
+</div>
+<div class="pager">
+<button class="btn ghost" id="prev-c4" onclick="pg('c4',-1)" aria-label="Previous page">←</button>
+<div class="dots" id="dots-c4" aria-hidden="true"></div>
+<button class="btn" id="next-c4" onclick="pg('c4',1)">Turn the page →</button>
+</div>
+</div>
+</section>
+<section class="view" id="view-epi">
+<div class="chap-head">
+<div class="eyebrow sans">the fifth door · from torfoot to you</div>
+<h2>The Unbroken Thread</h2>
+</div>
+<div id="epi-locked" class="prose" style="text-align:center;display:none">
+<p style="margin-top:20px">This door is still locked. Earn all four badges, one from each story, and come back.</p>
+<button class="btn" onclick="go('map')">Back to the map</button>
+</div>
+<div id="epi-open">
+<div style="display:flex;gap:14px;justify-content:center;margin:18px 0 6px">
+<svg width="56" height="56"><use href="#b-psalm"/></svg>
+<svg width="56" height="56"><use href="#b-banner"/></svg>
+<svg width="56" height="56"><use href="#b-wave"/></svg>
+<svg width="56" height="56"><use href="#b-hearth"/></svg>
+</div>
+<p class="prose" style="text-align:center"><b>Four badges, four true stories.</b> Here is what happened next. Follow the thread.</p>
+<div class="thread">
+<div class="knot"><div class="when">1679 · torfoot</div><h3>By the fire</h3>
+<p>Thomas comes home from the sea. On winter nights at his own fireside he tells his children about the psalm, the banner, and the storm. <i>“And, my children…”</i></p></div>
+<div class="knot"><div class="when">1752 · the ocean</div><h3>Across the sea</h3>
+<p>Thomas's grandson Archibald and his wife Margaret sail for America with seven children and very little else. They clear farms in Pennsylvania, build churches, and read the same psalms.</p></div>
+<div class="knot"><div class="when">1822 · philadelphia</div><h3>Into the newspapers</h3>
+<p>A great-great-grandson prints the Laird's own account of Drumclog and Bothwell in the Philadelphia papers. Within months it runs on the front page in Glasgow, twenty miles from Torfoot itself.</p></div>
+<div class="knot"><div class="when">1880s · kansas</div><h3>To the prairie</h3>
+<p>Wagons roll west, and the family plants farms, schools, and churches in the Kansas wheat. It is a different moor with the same rule from Scotland: read, sing, and keep the Sabbath.</p></div>
+<div class="knot"><div class="when">1948 · jerusalem</div><h3>A farm boy and the oldest Bible</h3>
+<p>William, raised on the family's Kansas farms, becomes one of the first scholars on earth to study the <b>Dead Sea Scrolls</b>, the oldest copies of the Bible ever found. The monastery's telephone call came for him while he was out buying wrapping paper.</p></div>
+<div class="knot"><div class="when">the same years</div><h3>Five hundred organ pipes</h3>
+<p>His brother Don builds a <b>pipe organ of five hundred pipes</b> inside the family farmhouse, in a house with a secret passage. Their cousin Bob, a scientist and a pianist, writes his own psalm to God. The family never stopped singing.</p></div>
+<div class="knot"><div class="when">1966–2016 · meade, kansas</div><h3>Granny's kitchen</h3>
+<p>For nearly fifty years, one grandmother's house in Meade, Kansas is where the whole family gathers. Torfoot had a fireside. Granny had a kitchen.</p></div>
+<div class="knot you"><div class="when">today</div><h3>And now you</h3>
+<p>The ninth generation gathered all of it into one family archive: the battles, the shipwreck, the raisins. Tonight the stories reached <b>you</b>.</p></div>
+</div>
+<div class="commission">
+<span class="eyebrow sans">your quest</span>
+<p style="margin:.2em 0 1em">Most family stories are lost within three generations unless somebody writes them down. So here is your quest:</p>
+<p style="text-align:left;max-width:44ch;margin:0 auto"><b>1.</b> Ask the oldest person you love: <i>“Tell me a story from before I was born.”</i><br><b>2.</b> Listen well, and ask what happened next.<br><b>3.</b> Write it down, date it, and put it somewhere safe.</p>
+<p style="margin-top:1em"><b>Do that once, and you will have done for your family what nine generations did for this one.</b></p>
+</div>
+<p class="prose" style="text-align:center;font-style:italic">“One generation shall praise thy works to another.”<br><span class="kicker">Psalm 145:4</span></p>
+<details class="grownups sans">
+<summary>For parents and storytellers: sources and honest notes</summary>
+<ul>
+<li><b>Every quotation in italics is word for word</b> from the family's documents: the Laird of Torfoot's account of Drumclog and Bothwell (printed 1822), Wodrow's <i>History of the Sufferings of the Church of Scotland</i>, <i>A Cloud of Witnesses</i>, the Privy Council's fugitive roll of May 1684, and <i>Brownlees in America, 1752–1955</i>. Quotations keep their original punctuation.</li>
+<li><b>Adapted for young listeners:</b> the battles are told without their gore, the chained hatches are told as “locked below,” and the single combats stay offstage. Nothing was added; some things were softened.</li>
+<li><b>The survivor count</b> is kept as the records keep it, “about forty, some say fifty.” Family memory says forty-seven. Thomas stands on the banished roll, and stands alive on the 1684 fugitive roll five years later.</li>
+<li><b>The read-aloud button</b> uses the voices already installed on the device and asks for a Scottish or British man's voice when one is present. On an iPhone or iPad you can add one under Settings, Accessibility, Spoken Content, Voices, English.</li>
+<li><b>Good ways to use this:</b> one story a night; read the choices aloud and let everyone vote before tapping; and end with the quest, with a real telephone call to the oldest voice in the family.</li>
+</ul>
+</details>
+<div style="text-align:center;margin-top:26px">
+<button class="btn ghost" onclick="go('map')">Back to the map</button>
+</div>
+</div>
+<footer class="colophon">
+From the Brownlee family archive. Torfoot, Avondale, Lanarkshire, 1679, to the ninth generation.
+</footer>
+</section>
+</div><!-- /wrap -->
+<style>
+.station.done circle{fill:#b8862f}
+.station circle{transition:fill .4s}
+.seg{display:none}
+.seg.sewn{display:inline}
+#st5.open path{fill:#e4b453;stroke:#8a6a1c}
+#st5.open{animation:doorpulse 2.2s ease-in-out infinite}
+@keyframes doorpulse{0%,100%{opacity:1}50%{opacity:.72}}
+.btn,.choice,.hot{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.listenrow{text-align:center;margin:-4px 0 16px}
+.listen{font-size:.85rem;padding:8px 20px}
+.listen::before{content:"▶ "}
+.listen.on::before{content:"■ "}
+</style>
+<script>
+const CH = {c1:{n:5,award:'psalm'}, c2:{n:5,award:'banner'}, c3:{n:5,award:'wave'}, c4:{n:4,award:'hearth'}};
+const GATES = {c1:[1,2,3,4], c2:[2,3,4], c3:[1,3], c4:[1,2]};
+const cur = {c1:1,c2:1,c3:1,c4:1};
+const gatedone = {};
+let badges = {psalm:false,banner:false,wave:false,hearth:false};
+try{ const s = JSON.parse(localStorage.getItem('torfoot-v1')||'{}'); if(s.badges) badges = Object.assign(badges,s.badges);}catch(e){}
+function save(){ try{ localStorage.setItem('torfoot-v1', JSON.stringify({badges})); }catch(e){} }
+const $ = id => document.getElementById(id);
+const allEarned = () => badges.psalm && badges.banner && badges.wave && badges.hearth;
+function go(v){
+stopReading();
+document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+$('view-'+v).classList.add('active');
+$('topbar').style.display = (v==='home') ? 'none' : 'flex';
+if(v==='epi'){ const open = allEarned(); $('epi-locked').style.display = open?'none':'block'; $('epi-open').style.display = open?'block':'none'; }
+if(CH[v]) refresh(v);
+window.scrollTo({top:0});
+}
+function gated(ch,n){ return !badges[CH[ch].award] && GATES[ch].includes(n) && !gatedone[ch+':'+n]; }
+function refresh(ch){
+const n = cur[ch], last = CH[ch].n;
+document.querySelectorAll('#view-'+ch+' .scene').forEach(sc=>sc.classList.toggle('active', +sc.dataset.n===n));
+$('stage-'+ch).setAttribute('data-scene', n);
+const dots = $('dots-'+ch);
+dots.innerHTML=''; for(let i=1;i<=last;i++){const d=document.createElement('span'); if(i===n)d.className='on'; dots.appendChild(d);}
+$('prev-'+ch).disabled = (n===1);
+const next = $('next-'+ch);
+next.style.visibility = (n===last)?'hidden':'visible';
+next.disabled = gated(ch,n);
+if(n===last && ch!=='c3') earn(CH[ch].award);
+}
+function pg(ch,dir){
+const n = cur[ch]+dir;
+if(n<1||n>CH[ch].n) return;
+stopReading();
+cur[ch]=n; refresh(ch);
+const st = $('stage-'+ch); window.scrollTo({top: st.getBoundingClientRect().top + window.scrollY - 64, behavior:'smooth'});
+}
+function complete(ch,n,hintId){
+gatedone[ch+':'+n]=true;
+if(cur[ch]===n) $('next-'+ch).disabled=false;
+if(hintId && $(hintId)){ $(hintId).classList.add('done'); }
+}
+function earn(b){
+if(badges[b]) { syncBadges(); return; }
+badges[b]=true; save(); syncBadges();
+const slot=$('slot-'+b); if(slot){slot.classList.add('pop'); setTimeout(()=>slot.classList.remove('pop'),700);}
+}
+function syncBadges(){
+const segmap={psalm:'seg1',banner:'seg2',wave:'seg3',hearth:'seg4'};
+const stmap={psalm:'st1',banner:'st2',wave:'st3',hearth:'st4'};
+const mimap={psalm:'mi1',banner:'mi2',wave:'mi3',hearth:'mi4'};
+for(const b in badges){ if(!badges[b]) continue;
+$('slot-'+b).classList.add('earned');
+$(segmap[b]).classList.add('sewn');
+$(stmap[b]).classList.add('done');
+const mi=$(mimap[b]); mi.classList.add('done'); mi.querySelector('.check').hidden=false;
+}
+if(allEarned()){
+$('st5').classList.add('open'); $('door-hint').textContent='open! tap to step through';
+const mi5=$('mi5'); mi5.classList.remove('locked'); $('mi5-sub').textContent='Open. Step through.';
+}
+}
+function watchTap(){
+$('watch-puff').setAttribute('opacity','1');
+const stg=$('stage-c1'); stg.classList.add('shiver'); setTimeout(()=>stg.classList.remove('shiver'),520);
+$('rev-c1s1').classList.add('show'); complete('c1',1,'hint-c1s1');
+}
+function pick(btn,key){
+btn.classList.add('picked');
+btn.parentElement.querySelectorAll('.choice').forEach(c=>{ if(c!==btn) c.disabled=true; });
+$('rev-'+key).classList.add('show');
+const ch=key.slice(0,2), n=+key.slice(3);
+complete(ch,n);
+}
+function raisePsalm(){
+['pw1','pw2','pw3'].forEach((id,i)=> setTimeout(()=>$(id).classList.add('fly'), i*1300));
+$('btn-psalm').disabled=true;
+setTimeout(()=>{ $('rev-c1s3').classList.add('show'); complete('c1',3,'hint-c1s3'); },900);
+setTimeout(()=>{ ['pw1','pw2','pw3'].forEach(id=>$(id).classList.remove('fly')); },7200);
+}
+function bogTap(){
+$('bog-stuck').setAttribute('opacity','1');
+$('rev-c1s4').classList.add('show'); complete('c1',4,'hint-c1s4');
+}
+function barrelTap(){
+const lid=$('barrel-lid');
+lid.style.transformBox='fill-box'; lid.style.transformOrigin='center';
+lid.style.transition='transform .5s ease, opacity .5s ease';
+lid.style.transform='translate(-46px,-34px) rotate(-38deg)';
+$('barrelgroup').classList.add('burst');
+setTimeout(()=>{ $('rev-c2s2').classList.add('show'); complete('c2',2,'hint-c2s2'); },700);
+}
+let wrapState=0;
+function wrapTap(){
+wrapState++;
+if(wrapState===1){ $('wrapA').style.display='none'; $('wrapB').style.display='inline'; }
+if(wrapState===2){ $('wrapB').style.display='none'; $('wrapC').style.display='inline';
+setTimeout(()=>{ $('rev-c2s4').classList.add('show'); complete('c2',4,'hint-c2s4'); },400); }
+}
+function starsTap(){
+$('stars').style.transition='opacity 1.2s ease'; $('stars').style.opacity='1';
+$('rev-c3s1').classList.add('show'); complete('c3',1,'hint-c3s1');
+}
+let holdPct=0, holdTimer=null, holdDone=false;
+function holdStart(e){ if(holdDone) return; e.preventDefault();
+clearInterval(holdTimer);
+holdTimer=setInterval(()=>{ holdPct=Math.min(100,holdPct+2.2); $('holdfill').style.width=holdPct+'%';
+if(holdPct>=100){ clearInterval(holdTimer); holdDone=true; holdEnd(); holdComplete(); } },50);
+}
+function holdEnd(){ clearInterval(holdTimer); if(!holdDone && holdPct>0){ const decay=setInterval(()=>{ holdPct=Math.max(0,holdPct-3); $('holdfill').style.width=holdPct+'%'; if(holdPct<=0||holdDone)clearInterval(decay); },50);} }
+function holdComplete(){
+$('btn-hold').disabled=true; $('btn-hold').textContent='YOU HELD ON';
+$('rev-c3s3').classList.add('show'); complete('c3',3,'hint-c3s3');
+}
+function showDocs(){
+$('btn-docs').style.display='none';
+$('rev-c3s5').classList.add('show');
+const aw=document.querySelector('#view-c3 .award'); aw.style.display='block';
+earn('wave');
+}
+function lookoutTap(){
+const lk=$('lookout'); lk.querySelector('circle').setAttribute('fill','rgba(217,163,60,.25)');
+$('rev-c4s1').classList.add('show'); complete('c4',1,'hint-c4s1');
+}
+function flagTap(){ /* the flag itself is also tappable on the stage */
+const rev=$('rev-c4s2'); if(!rev.classList.contains('show')){ rev.classList.add('show'); complete('c4',2); }
+}
+let voicePick=null, readerBtn=null;
+function chooseVoice(){
+if(!window.speechSynthesis) return;
+const vs=speechSynthesis.getVoices();
+if(!vs.length) return;
+const score=v=>{
+const n=(v.name+' '+v.lang).toLowerCase(); let s=0;
+if(n.includes('scot')) s+=3;
+if(/\bmale\b/.test(n)||/daniel|arthur|george|oliver|brian|alan|rory|james|stuart/.test(n)) s+=4;
+if(/female|fiona|kate|serena|susan|libby|sonia|stephanie|martha|moira|tessa|karen/.test(n)) s-=2;
+if(/en[-_]gb/.test(n)) s+=3; else if(v.lang.toLowerCase().startsWith('en')) s+=1;
+return s;
+};
+voicePick=vs.slice().sort((a,b)=>score(b)-score(a))[0]||null;
+}
+function sceneText(ch){
+const scene=document.querySelector('#view-'+ch+' .scene.active');
+if(!scene) return '';
+const parts=[...scene.querySelectorAll('p')].filter(el=>{
+if(el.classList.contains('hint')) return false;
+if(el.closest('.choices')||el.closest('details')||el.closest('.award')) return false;
+const rev=el.closest('.reveal');
+if(rev && !rev.classList.contains('show')) return false;
+return true;
+});
+return parts.map(e=>e.textContent.replace(/\s+/g,' ').trim()).join('\n');
+}
+function readScene(btn,ch){
+if(!window.speechSynthesis) return;
+if(readerBtn===btn && speechSynthesis.speaking){ stopReading(); return; }
+stopReading(); chooseVoice();
+const u=new SpeechSynthesisUtterance(sceneText(ch));
+if(voicePick) u.voice=voicePick;
+u.rate=.95; u.pitch=.92;
+u.onend=()=>stopReading(); u.onerror=()=>stopReading();
+readerBtn=btn; btn.classList.add('on'); btn.textContent='Stop';
+speechSynthesis.speak(u);
+}
+function stopReading(){
+if(window.speechSynthesis) speechSynthesis.cancel();
+if(readerBtn){ readerBtn.classList.remove('on'); readerBtn.textContent='Read this page to me'; readerBtn=null; }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+if(window.speechSynthesis){
+speechSynthesis.onvoiceschanged=chooseVoice; chooseVoice();
+Object.keys(CH).forEach(ch=>{
+const card=document.querySelector('#view-'+ch+' .scenecard');
+const row=document.createElement('div'); row.className='listenrow';
+const b=document.createElement('button'); b.className='btn ghost listen sans';
+b.textContent='Read this page to me';
+b.addEventListener('click',()=>readScene(b,ch));
+row.appendChild(b); card.insertBefore(row,card.firstChild);
+});
+}
+const hb=$('btn-hold');
+hb.addEventListener('pointerdown',holdStart);
+hb.addEventListener('pointerup',holdEnd); hb.addEventListener('pointerleave',holdEnd); hb.addEventListener('pointercancel',holdEnd);
+hb.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ holdPct=100; holdStart(e);} });
+document.querySelector('#view-c3 .award').style.display = badges.wave ? 'block' : 'none';
+document.querySelectorAll('.hot[onclick]').forEach(el=>{
+el.setAttribute('tabindex','0'); el.setAttribute('role','button');
+el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.dispatchEvent(new Event('click')); } });
+});
+['c1','c2','c3','c4'].forEach(refresh);
+syncBadges();
+});
+</script>
+</body>
+</html>
